@@ -1,121 +1,225 @@
-"use strict";
-
-const DEFAULT_API_URL = "http://localhost:8000";
-
-function getValidator() {
-  if (globalThis.PauseBackground && typeof globalThis.PauseBackground.validateApiUrl === "function") {
-    return globalThis.PauseBackground.validateApiUrl;
+/**
+ * PAUSE — Extension Options Page Controller.
+ *
+ * - Save validates URL, requests optional host permission (portless pattern) in the
+ *   same click gesture, stores the URL only if granted, and automatically runs
+ *   Test connection with aria-live status feedback next to the button.
+ * - Shows a 44px "Allow access" button whenever access is missing.
+ */
+(function (root, factory) {
+  const api = factory(
+    root.PauseBackground || (typeof require === "function" ? require("./background.js") : null)
+  );
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
   }
-  return function fallbackValidate(rawUrl) {
-    try {
-      const u = new URL(String(rawUrl || "").trim());
-      if ((u.protocol !== "http:" && u.protocol !== "https:") || u.username || u.password) {
-        return { valid: false, error: "Invalid API address." };
+  root.PauseOptions = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function (bgModule) {
+  "use strict";
+
+  function getBg() {
+    return bgModule || globalThis.PauseBackground;
+  }
+
+  function initOptionsController(customEnv) {
+    const env = customEnv || {};
+    const doc = env.document || (typeof document !== "undefined" ? document : null);
+    const chromeApi = env.chrome || (typeof chrome !== "undefined" ? chrome : null);
+    const bg = env.bg || getBg();
+
+    if (!doc || !bg) return null;
+
+    const input = doc.getElementById("backend-url");
+    const saveBtn = doc.getElementById("save-btn");
+    const testBtn = doc.getElementById("test-btn");
+    const allowBtn = doc.getElementById("allow-access-btn");
+    const resetBtn = doc.getElementById("reset-btn");
+    const statusEl = doc.getElementById("conn-status-box");
+    const autoCheckBox = doc.getElementById("gmail-autocheck");
+
+    async function checkPermission(originPattern) {
+      if (!chromeApi || !chromeApi.permissions || typeof chromeApi.permissions.contains !== "function") {
+        return false;
       }
-      return {
-        valid: true,
-        url: u.origin + u.pathname.replace(/\/+$/, ""),
-        origin: u.origin,
-        originPattern: `${u.origin}/*`,
-      };
-    } catch {
-      return { valid: false, error: "Invalid API address." };
-    }
-  };
-}
-
-document.addEventListener("DOMContentLoaded", async () => {
-  const input = document.getElementById("backend-url");
-  const saveBtn = document.getElementById("save-btn");
-  const testBtn = document.getElementById("test-btn");
-  const resetBtn = document.getElementById("reset-btn");
-  const statusEl = document.getElementById("conn-status-box");
-  const autoCheckBox = document.getElementById("gmail-autocheck");
-  const validateApiUrl = getValidator();
-
-  const stored = await chrome.storage.sync.get({
-    backendUrl: DEFAULT_API_URL,
-    gmailAutoCheck: false,
-  });
-  input.value = stored.backendUrl || DEFAULT_API_URL;
-  autoCheckBox.checked = Boolean(stored.gmailAutoCheck);
-
-  autoCheckBox.addEventListener("change", async () => {
-    await chrome.storage.sync.set({ gmailAutoCheck: Boolean(autoCheckBox.checked) });
-    statusEl.textContent = autoCheckBox.checked
-      ? "Auto-check emails I open is now ON."
-      : "Auto-check emails I open is now OFF.";
-  });
-
-  async function requestOriginPermission(originPattern) {
-    if (!chrome.permissions || typeof chrome.permissions.request !== "function") {
-      return true;
-    }
-    try {
-      const already = await chrome.permissions.contains({ origins: [originPattern] });
-      if (already) return true;
-      return await chrome.permissions.request({ origins: [originPattern] });
-    } catch {
-      return false;
-    }
-  }
-
-  saveBtn.addEventListener("click", async () => {
-    const check = validateApiUrl(input.value);
-    if (!check.valid) {
-      statusEl.textContent = "Invalid API address.";
-      return;
+      try {
+        return await chromeApi.permissions.contains({ origins: [originPattern] });
+      } catch {
+        return false;
+      }
     }
 
-    const granted = await requestOriginPermission(check.originPattern);
-    if (!granted) {
-      statusEl.textContent = "Permission required. Address was not saved.";
-      return;
+    async function requestOriginPermission(originPattern) {
+      if (!chromeApi || !chromeApi.permissions || typeof chromeApi.permissions.request !== "function") {
+        return false;
+      }
+      try {
+        const already = await checkPermission(originPattern);
+        if (already) return true;
+        return await chromeApi.permissions.request({ origins: [originPattern] });
+      } catch {
+        return false;
+      }
     }
 
-    await chrome.storage.sync.set({ backendUrl: check.url });
-    input.value = check.url;
-    statusEl.textContent = `Saved ${check.url}. Click Test connection to check the server.`;
-  });
-
-  testBtn.addEventListener("click", async () => {
-    const check = validateApiUrl(input.value);
-    if (!check.valid) {
-      statusEl.textContent = "Invalid API address.";
-      return;
-    }
-
-    const granted = await requestOriginPermission(check.originPattern);
-    if (!granted) {
-      statusEl.textContent = "Permission required.";
-      return;
-    }
-
-    statusEl.textContent = "Testing connection...";
-    chrome.runtime.sendMessage({ type: "TEST_CONNECTION", backendUrl: check.url }, (resp) => {
-      if (chrome.runtime.lastError || !resp) {
-        statusEl.textContent = "Could not connect.";
+    async function updateAllowButtonVisibility() {
+      if (!allowBtn) return;
+      const check = bg.buildOriginPattern(input.value);
+      if (!check.valid) {
+        allowBtn.classList.add("hidden");
         return;
       }
+      const permitted = await checkPermission(check.originPattern);
+      allowBtn.classList.toggle("hidden", permitted);
+    }
+
+    function sendTestConnection(urlToTest) {
+      return new Promise((resolve) => {
+        if (!chromeApi || !chromeApi.runtime || typeof chromeApi.runtime.sendMessage !== "function") {
+          resolve({ status: "server_unreachable" });
+          return;
+        }
+        try {
+          const maybePromise = chromeApi.runtime.sendMessage(
+            { type: "TEST_CONNECTION", backendUrl: urlToTest },
+            (resp) => {
+              if (chromeApi.runtime.lastError || !resp) {
+                resolve({ status: "server_unreachable" });
+                return;
+              }
+              resolve(resp);
+            }
+          );
+          if (maybePromise && typeof maybePromise.then === "function") {
+            maybePromise.then(resolve).catch(() => resolve({ status: "server_unreachable" }));
+          }
+        } catch {
+          resolve({ status: "server_unreachable" });
+        }
+      });
+    }
+
+    async function runTestConnection(urlOverride) {
+      const check = bg.buildOriginPattern(urlOverride || input.value);
+      if (!check.valid) {
+        statusEl.textContent = "Invalid API address.";
+        return;
+      }
+
+      const permitted = await checkPermission(check.originPattern);
+      if (!permitted) {
+        if (allowBtn) allowBtn.classList.remove("hidden");
+        statusEl.textContent = "Permission required. Click Allow access.";
+        return;
+      }
+
+      if (allowBtn) allowBtn.classList.add("hidden");
+      statusEl.textContent = "Testing connection...";
+      const resp = await sendTestConnection(check.url);
+
       if (resp.status === "connected") {
         statusEl.textContent = "Connected.";
       } else if (resp.status === "permission_required") {
+        if (allowBtn) allowBtn.classList.remove("hidden");
         statusEl.textContent = "Permission required.";
       } else if (resp.status === "invalid_url") {
         statusEl.textContent = "Invalid API address.";
+      } else if (resp.status === "timeout") {
+        statusEl.textContent = `Pause server at ${check.url} took too long to reply.`;
+      } else if (resp.status === "http_error") {
+        statusEl.textContent = resp.error || "Server returned an error.";
       } else {
-        statusEl.textContent = "Could not connect.";
+        statusEl.textContent = `Pause server is not running at ${check.url}.`;
       }
-    });
-  });
-
-  resetBtn.addEventListener("click", async () => {
-    input.value = DEFAULT_API_URL;
-    const check = validateApiUrl(DEFAULT_API_URL);
-    if (check.valid) {
-      await requestOriginPermission(check.originPattern);
     }
-    await chrome.storage.sync.set({ backendUrl: DEFAULT_API_URL });
-    statusEl.textContent = `Reset to ${DEFAULT_API_URL}.`;
-  });
+
+    async function handleSave() {
+      const check = bg.buildOriginPattern(input.value);
+      if (!check.valid) {
+        statusEl.textContent = "Invalid API address.";
+        return;
+      }
+
+      const granted = await requestOriginPermission(check.originPattern);
+      if (!granted) {
+        if (allowBtn) allowBtn.classList.remove("hidden");
+        statusEl.textContent = "Permission required. Address was not saved.";
+        return;
+      }
+
+      if (allowBtn) allowBtn.classList.add("hidden");
+      if (chromeApi && chromeApi.storage && chromeApi.storage.sync) {
+        await chromeApi.storage.sync.set({ backendUrl: check.url });
+      }
+      input.value = check.url;
+      await runTestConnection(check.url);
+    }
+
+    async function handleAllowAccess() {
+      const check = bg.buildOriginPattern(input.value);
+      if (!check.valid) {
+        statusEl.textContent = "Invalid API address.";
+        return;
+      }
+      const granted = await requestOriginPermission(check.originPattern);
+      if (!granted) {
+        statusEl.textContent = "Permission required.";
+        return;
+      }
+      if (allowBtn) allowBtn.classList.add("hidden");
+      await runTestConnection(check.url);
+    }
+
+    async function handleReset() {
+      input.value = bg.DEFAULT_API_URL;
+      await handleSave();
+    }
+
+    async function loadInitial() {
+      if (chromeApi && chromeApi.storage && chromeApi.storage.sync) {
+        const stored = await chromeApi.storage.sync.get({
+          backendUrl: bg.DEFAULT_API_URL,
+          gmailAutoCheck: false,
+        });
+        input.value = stored.backendUrl || bg.DEFAULT_API_URL;
+        if (autoCheckBox) autoCheckBox.checked = Boolean(stored.gmailAutoCheck);
+      } else {
+        input.value = bg.DEFAULT_API_URL;
+      }
+      await updateAllowButtonVisibility();
+    }
+
+    if (autoCheckBox) {
+      autoCheckBox.addEventListener("change", async () => {
+        if (chromeApi && chromeApi.storage && chromeApi.storage.sync) {
+          await chromeApi.storage.sync.set({ gmailAutoCheck: Boolean(autoCheckBox.checked) });
+        }
+        statusEl.textContent = autoCheckBox.checked
+          ? "Auto-check emails I open is now ON."
+          : "Auto-check emails I open is now OFF.";
+      });
+    }
+
+    if (saveBtn) saveBtn.addEventListener("click", handleSave);
+    if (testBtn) testBtn.addEventListener("click", () => runTestConnection());
+    if (allowBtn) allowBtn.addEventListener("click", handleAllowAccess);
+    if (resetBtn) resetBtn.addEventListener("click", handleReset);
+    if (input) input.addEventListener("input", updateAllowButtonVisibility);
+
+    const readyPromise = loadInitial();
+    return {
+      readyPromise,
+      handleSave,
+      runTestConnection,
+      handleAllowAccess,
+      updateAllowButtonVisibility,
+    };
+  }
+
+  if (typeof document !== "undefined" && document.getElementById("backend-url")) {
+    document.addEventListener("DOMContentLoaded", () => {
+      initOptionsController();
+    });
+  }
+
+  return { initOptionsController };
 });

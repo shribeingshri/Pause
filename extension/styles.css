@@ -21,19 +21,20 @@ body {
 }
 
 .ext-popup {
-  width: 380px;
-  min-height: 400px;
+  width: 390px;
+  max-height: 580px;
+  overflow-y: auto;
 }
 
 .ext-page {
-  max-width: 540px;
+  max-width: 560px;
   margin: 0 auto;
 }
 
 .header {
   background: var(--navy);
   color: #ffffff;
-  padding: 14px 16px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -71,15 +72,23 @@ body {
 }
 
 .status-dot {
-  font-size: 11px;
-  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  white-space: nowrap;
 }
 
 .status-ok {
   background: #065f46;
   color: #ecfdf5;
+}
+
+.status-warn {
+  background: #b45309;
+  color: #fffbeb;
 }
 
 .status-fail {
@@ -88,7 +97,7 @@ body {
 }
 
 .main {
-  padding: 14px 16px 18px;
+  padding: 12px 14px 16px;
 }
 
 .card {
@@ -114,12 +123,13 @@ input[type="url"] {
   border: 1.5px solid #cbd5e1;
   border-radius: 8px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 13.5px;
   margin-bottom: 10px;
+  min-height: 44px;
 }
 
 textarea {
-  min-height: 92px;
+  min-height: 88px;
   resize: vertical;
 }
 
@@ -127,13 +137,24 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
   padding: 9px 14px;
   border-radius: 8px;
-  border: 1px solid transparent;
-  font-weight: 600;
-  font-size: 13px;
+  border: 1.5px solid transparent;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13.5px;
   cursor: pointer;
   text-decoration: none;
+}
+
+.btn:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .btn-primary {
@@ -145,13 +166,19 @@ textarea {
 .btn-secondary {
   background: #ffffff;
   color: var(--navy);
-  border-color: var(--border);
+  border-color: #94a3b8;
 }
 
-.btn-whatsapp {
-  background: #15803d;
+.btn-allow {
+  background: #b45309;
   color: #ffffff;
+  border-color: #92400e;
   width: 100%;
+  margin-top: 8px;
+}
+
+.btn-allow:hover {
+  background: #92400e;
 }
 
 .row-links {
@@ -159,91 +186,37 @@ textarea {
   justify-content: space-between;
   align-items: center;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .row-links a {
   color: #1d4ed8;
   text-decoration: none;
-}
-
-.verdict-box {
-  padding: 14px;
-  border-radius: 10px;
-  border-left: 5px solid;
-  margin-bottom: 12px;
-}
-
-.verdict-likely_scam {
-  background: #fef2f2;
-  border-color: #dc2626;
-  color: #991b1b;
-}
-
-.verdict-be_careful {
-  background: #fffbeb;
-  border-color: #d97706;
-  color: #92400e;
-}
-
-.verdict-looks_ok {
-  background: #ecfdf5;
-  border-color: #059669;
-  color: #065f46;
-}
-
-.verdict-not_sure {
-  background: #f1f5f9;
-  border-color: #475569;
-  color: #334155;
-}
-
-.badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(15, 29, 58, 0.08);
-  margin-right: 6px;
-}
-
-.phrase-chip {
-  display: inline-block;
-  background: #fef3c7;
-  color: #78350f;
-  padding: 2px 7px;
-  border-radius: 5px;
   font-weight: 600;
-  font-size: 12px;
-  margin: 2px 4px 2px 0;
-}
-
-.tactic-card {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px;
-  margin-bottom: 8px;
+  padding: 4px 2px;
 }
 
 .muted {
   color: var(--muted);
-  font-size: 12px;
-}
-
-.error-box {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
-  padding: 10px;
-  border-radius: 8px;
-  margin-top: 8px;
   font-size: 12.5px;
 }
 
 .hidden {
   display: none !important;
+}
+
+.inline-result {
+  margin-top: 12px;
+}
+
+.permission-bar {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  color: #78350f;
+  font-size: 13px;
 }
 
 ul {
@@ -253,4 +226,11 @@ ul {
 
 li {
   margin-bottom: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

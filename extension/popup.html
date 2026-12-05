@@ -8,16 +8,21 @@
 <body class="ext-popup">
   <header class="header">
     <div class="brand">
-      <span class="mark">||</span>
+      <span class="mark" aria-hidden="true">||</span>
       <div>
         <h1 class="title">PAUSE</h1>
         <p class="subtitle">Spot it. Stop it. Before it costs anything.</p>
       </div>
     </div>
-    <span id="conn-status" class="status-dot">Checking...</span>
+    <span id="conn-status" class="status-dot" role="status" aria-live="polite">Checking...</span>
   </header>
 
   <main class="main">
+    <div id="permission-banner" class="permission-bar hidden" role="region" aria-label="Server permission needed">
+      <div id="permission-text">PAUSE needs permission to talk to your PAUSE server.</div>
+      <button type="button" id="allow-access-btn" class="btn btn-allow hidden">Allow access</button>
+    </div>
+
     <div class="card">
       <label for="popup-text">Paste a message you want to check</label>
       <textarea id="popup-text" maxlength="4000" placeholder="Paste a WhatsApp message, email, or SMS..."></textarea>
@@ -26,14 +31,16 @@
       <select id="popup-channel">
         <option value="whatsapp">WhatsApp</option>
         <option value="gmail">Gmail</option>
+        <option value="other">Other</option>
         <option value="website">Website</option>
         <option value="sms">SMS</option>
         <option value="phone_call">Phone Call</option>
         <option value="social_media">Social Media</option>
       </select>
 
-      <button type="button" id="analyze-btn" class="btn btn-primary" style="min-height:40px;">Check with PAUSE</button>
-      <div id="popup-error" class="error-box hidden" role="alert"></div>
+      <button type="button" id="analyze-btn" class="btn btn-primary">Check with PAUSE</button>
+
+      <div id="popup-result-area" class="inline-result hidden" aria-live="polite"></div>
     </div>
 
     <div class="card">
@@ -41,7 +48,7 @@
       <p class="muted" style="margin:4px 0 0;">
         In <strong>Gmail Web</strong>, open an email and click <em>Check this email with PAUSE</em>.
         In <strong>WhatsApp Web</strong>, switch <em>PAUSE mode: ON</em> and click any single message.
-        You can also select text on any page, right-click, and pick <em>Check with PAUSE</em>.
+        Results appear right on the page.
       </p>
       <div class="row-links">
         <a id="open-webapp-link" href="http://localhost:8000" target="_blank" rel="noopener noreferrer">Open full PAUSE Web App</a>
@@ -50,6 +57,8 @@
     </div>
   </main>
 
+  <script src="background.js"></script>
+  <script src="render.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
