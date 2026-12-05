@@ -88,6 +88,40 @@ test("performAnalyze calls /api/analyze and stores only verdict (never raw text)
   assert.equal("text" in savedSessions[0].pauseLatestVerdict, false);
 });
 
+test("performAnalyze retries with channel='email' if backend returns HTTP 422 for channel='gmail'", async () => {
+  const channelsSent = [];
+  const fakeFetch = async (_url, opts) => {
+    const body = JSON.parse(opts.body);
+    channelsSent.push(body.channel);
+    if (body.channel === "gmail") {
+      return { ok: false, status: 422 };
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        verdict: "looks_ok",
+        headline: "No obvious scam signs found.",
+        tactics: [],
+        safe_action: { headline: "OK", steps: ["Stay alert."] },
+      }),
+    };
+  };
+
+  const res = await bg.performAnalyze(
+    { text: "Date: 5th December 2026\nTime: 11:30 AM", channel: "gmail" },
+    {
+      fetchFn: fakeFetch,
+      settings: { backendUrl: "http://localhost:8000" },
+      permissionsApi: { contains: async () => true },
+      sessionStorage: { set: async () => {} },
+    }
+  );
+
+  assert.equal(res.ok, true);
+  assert.deepEqual(channelsSent, ["gmail", "email"]);
+  assert.equal(res.analysis.verdict, "looks_ok");
+});
+
 test("performAnalyze handles permission_required, malformed JSON, and timeouts safely", async () => {
   const denied = await bg.performAnalyze(
     { text: "Test", channel: "gmail" },

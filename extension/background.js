@@ -4,135 +4,38 @@
  * All backend requests flow through here (content scripts never call the API directly).
  * Never logs message content and never stores raw message text persistently.
  */
+if (typeof importScripts === "function" && !globalThis.PauseShared) {
+  try {
+    importScripts("shared.js");
+  } catch {
+    // Fallback if already loaded or running outside service worker
+  }
+}
+
 (function (root, factory) {
-  const api = factory();
+  const shared =
+    root.PauseShared || (typeof require === "function" ? require("./shared.js") : null);
+  const api = factory(shared);
   if (typeof module === "object" && module.exports) {
     module.exports = api;
   }
   root.PauseBackground = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (shared) {
   "use strict";
 
-  const DEFAULT_API_URL = "http://localhost:8000";
   const MENU_ID = "pause-check-selection";
-  const REQUEST_TIMEOUT_MS = 20000;
-  const MAX_TEXT_LENGTH = 4000;
-  const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g;
-
-  function sanitizeAndPrepareText(rawText, maxLength = MAX_TEXT_LENGTH) {
-    if (typeof rawText !== "string") return "";
-    const cleaned = rawText
-      .replace(CONTROL_CHARS_RE, " ")
-      .replace(/\r\n?/g, "\n")
-      .replace(/[ \t\f\v]+/g, " ")
-      .replace(/ *\n */g, "\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-    if (!cleaned) return "";
-    return cleaned.length > maxLength ? cleaned.slice(0, maxLength).trim() : cleaned;
-  }
-
-  /**
-   * Build a Chrome MV3 match pattern from a backend URL.
-   * Match patterns ignore ports, so originPattern MUST be protocol + "//" + hostname + "/*".
-   */
-  function buildOriginPattern(rawUrl) {
-    if (typeof rawUrl !== "string" || !rawUrl.trim()) {
-      return { valid: false, error: "Invalid API address." };
-    }
-    let parsed;
-    try {
-      parsed = new URL(rawUrl.trim());
-    } catch {
-      return { valid: false, error: "Invalid API address." };
-    }
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return { valid: false, error: "Invalid API address. Use http:// or https://." };
-    }
-    if (parsed.username || parsed.password) {
-      return { valid: false, error: "Invalid API address. Remove username or password." };
-    }
-    if (!parsed.hostname) {
-      return { valid: false, error: "Invalid API address." };
-    }
-    const cleanPath = parsed.pathname.replace(/\/+$/, "");
-    const cleanBase = parsed.origin + (cleanPath && cleanPath !== "/" ? cleanPath : "");
-    const originPattern = `${parsed.protocol}//${parsed.hostname}/*`;
-    return {
-      valid: true,
-      url: cleanBase,
-      origin: parsed.origin,
-      hostname: parsed.hostname,
-      originPattern,
-    };
-  }
-
-  function validateApiUrl(rawUrl) {
-    return buildOriginPattern(rawUrl);
-  }
-
-  function formatErrorCause(errorCode, apiUrl, httpStatus) {
-    const target = apiUrl || DEFAULT_API_URL;
-    switch (errorCode) {
-      case "permission_required":
-        return `PAUSE needs access to ${target}. Click Allow access to continue.`;
-      case "server_unreachable":
-        return `Pause server is not running at ${target}. Start it or change the address in Options.`;
-      case "http_error":
-        return httpStatus
-          ? `Pause server at ${target} returned an error (HTTP ${httpStatus}). Try again or check the server.`
-          : `Pause server at ${target} returned an error. Try again or check the server.`;
-      case "timeout":
-        return `Pause server at ${target} took too long to reply. Please try again.`;
-      case "invalid_url":
-        return "Invalid API address. Check the server address in Options.";
-      case "bad_json":
-      case "invalid_response":
-        return `Pause server at ${target} sent an unexpected reply. Check the server address in Options.`;
-      case "empty_text":
-        return "Please select or enter a message first.";
-      default:
-        return `Pause server is not running at ${target}. Start it or change the address in Options.`;
-    }
-  }
-
-  function buildAnalyzePayload(msg) {
-    const channel = typeof msg.channel === "string" && msg.channel.trim() ? msg.channel.trim() : "other";
-    const text = sanitizeAndPrepareText(msg.text || "");
-    if (!text) return null;
-
-    const payload = { text, channel };
-    // Data minimisation: WhatsApp NEVER includes sender/contact info
-    if (channel === "gmail" || channel === "email") {
-      if (typeof msg.sender === "string" && msg.sender.trim()) {
-        payload.sender = sanitizeAndPrepareText(msg.sender, 160);
-      }
-    }
-    return payload;
-  }
-
-  function detectChannelFromUrl(tabUrl) {
-    if (!tabUrl) return "other";
-    const lower = String(tabUrl).toLowerCase();
-    if (lower.includes("web.whatsapp.com")) return "whatsapp";
-    if (lower.includes("mail.google.com")) return "gmail";
-    return "other";
-  }
-
-  function isRestrictedUrl(tabUrl) {
-    if (!tabUrl) return true;
-    const lower = String(tabUrl).toLowerCase();
-    return (
-      lower.startsWith("chrome://") ||
-      lower.startsWith("chrome-extension://") ||
-      lower.startsWith("edge://") ||
-      lower.startsWith("about:") ||
-      lower.startsWith("view-source:") ||
-      lower.startsWith("https://chrome.google.com/webstore") ||
-      lower.startsWith("https://chromewebstore.google.com") ||
-      /\.pdf(?:[?#]|$)/i.test(lower)
-    );
-  }
+  const {
+    DEFAULT_API_URL,
+    MAX_TEXT_LENGTH,
+    REQUEST_TIMEOUT_MS,
+    sanitizeAndPrepareText,
+    buildOriginPattern,
+    validateApiUrl,
+    formatErrorCause,
+    buildAnalyzePayload,
+    detectChannelFromUrl,
+    isRestrictedUrl,
+  } = shared;
 
   async function readSettings(storageApi) {
     const store = storageApi || (typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync);
@@ -218,7 +121,7 @@
     }
 
     try {
-      const resp = await fetchWithTimeout(
+      let resp = await fetchWithTimeout(
         fetchFn,
         `${urlCheck.url}/api/analyze`,
         {
@@ -228,6 +131,21 @@
         },
         d.timeoutMs || REQUEST_TIMEOUT_MS
       );
+
+      // Compatibility fallback: older running backends accept "email" instead of "gmail"
+      if (resp.status === 422 && payload.channel === "gmail") {
+        const fallbackPayload = Object.assign({}, payload, { channel: "email" });
+        resp = await fetchWithTimeout(
+          fetchFn,
+          `${urlCheck.url}/api/analyze`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(fallbackPayload),
+          },
+          d.timeoutMs || REQUEST_TIMEOUT_MS
+        );
+      }
 
       if (!resp.ok) {
         const errMsg = formatErrorCause("http_error", urlCheck.url, resp.status);
@@ -518,6 +436,8 @@
   }
 
   function registerChromeListeners() {
+    // Only attach listeners inside the service worker (never in popup/options DOM contexts)
+    if (typeof document !== "undefined") return;
     if (typeof chrome === "undefined" || !chrome.runtime) return;
 
     if (chrome.runtime.onInstalled) {
@@ -545,12 +465,28 @@
       if (!message || typeof message !== "object") return false;
 
       if (message.type === "ANALYZE") {
-        performAnalyze(message).then(sendResponse);
+        performAnalyze(message)
+          .then(sendResponse)
+          .catch(() =>
+            sendResponse({
+              ok: false,
+              errorCode: "server_unreachable",
+              error: formatErrorCause("server_unreachable", DEFAULT_API_URL),
+            })
+          );
         return true;
       }
 
       if (message.type === "TEST_CONNECTION") {
-        performHealthCheck(message.backendUrl).then(sendResponse);
+        performHealthCheck(message.backendUrl)
+          .then(sendResponse)
+          .catch(() =>
+            sendResponse({
+              ok: false,
+              status: "server_unreachable",
+              error: formatErrorCause("server_unreachable", message.backendUrl || DEFAULT_API_URL),
+            })
+          );
         return true;
       }
 

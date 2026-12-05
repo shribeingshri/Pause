@@ -11,18 +11,18 @@
  */
 (function (root, factory) {
   const api = factory(
-    root.PauseBackground || (typeof require === "function" ? require("./background.js") : null),
+    root.PauseShared || root.PauseBackground || (typeof require === "function" ? require("./shared.js") : null),
     root.PauseRender || (typeof require === "function" ? require("./render.js") : null)
   );
   if (typeof module === "object" && module.exports) {
     module.exports = api;
   }
   root.PausePopup = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (bgModule, renderModule) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (sharedModule, renderModule) {
   "use strict";
 
   function getBg() {
-    return bgModule || globalThis.PauseBackground;
+    return sharedModule || globalThis.PauseShared || globalThis.PauseBackground;
   }
 
   function getRender() {

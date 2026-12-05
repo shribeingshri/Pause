@@ -41,18 +41,30 @@
 
     function sendAnalyzeRequest(payload) {
       if (!sendMessage) {
-        return Promise.resolve({ ok: false, error: "Could not reach PAUSE. Check the address in settings." });
+        return Promise.resolve({
+          ok: false,
+          errorCode: "server_unreachable",
+          error: "Extension messaging is unavailable. Reload this tab and try again.",
+        });
       }
       return new Promise((resolve) => {
         try {
           const maybePromise = sendMessage(payload, (resp) => resolve(resp));
           if (maybePromise && typeof maybePromise.then === "function") {
             maybePromise.then(resolve).catch(() =>
-              resolve({ ok: false, error: "Could not reach PAUSE. Check the address in settings." })
+              resolve({
+                ok: false,
+                errorCode: "server_unreachable",
+                error: "PAUSE background service did not reply. Reload the extension and try again.",
+              })
             );
           }
         } catch {
-          resolve({ ok: false, error: "Could not reach PAUSE. Check the address in settings." });
+          resolve({
+            ok: false,
+            errorCode: "server_unreachable",
+            error: "PAUSE extension updated or reloaded. Refresh WhatsApp Web and try again.",
+          });
         }
       });
     }
@@ -163,7 +175,7 @@
           pauseUi.showErrorCard(
             doc,
             {
-              error: (resp && resp.error) || "Could not reach PAUSE. Check the address in settings.",
+              error: (resp && resp.error) || "PAUSE background service did not reply. Refresh WhatsApp Web or check Options.",
               errorCode: resp && resp.errorCode,
             },
             { anchorRect, onFixAccess: openOptions }

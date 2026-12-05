@@ -8,17 +8,17 @@
  */
 (function (root, factory) {
   const api = factory(
-    root.PauseBackground || (typeof require === "function" ? require("./background.js") : null)
+    root.PauseShared || root.PauseBackground || (typeof require === "function" ? require("./shared.js") : null)
   );
   if (typeof module === "object" && module.exports) {
     module.exports = api;
   }
   root.PauseOptions = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (bgModule) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (sharedModule) {
   "use strict";
 
   function getBg() {
-    return bgModule || globalThis.PauseBackground;
+    return sharedModule || globalThis.PauseShared || globalThis.PauseBackground;
   }
 
   function initOptionsController(customEnv) {
