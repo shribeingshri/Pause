@@ -36,6 +36,7 @@
     const resetBtn = doc.getElementById("reset-btn");
     const statusEl = doc.getElementById("conn-status-box");
     const autoCheckBox = doc.getElementById("gmail-autocheck");
+    const waAutoCheckBox = doc.getElementById("whatsapp-autocheck");
 
     async function checkPermission(originPattern) {
       if (!chromeApi || !chromeApi.permissions || typeof chromeApi.permissions.contains !== "function") {
@@ -179,12 +180,15 @@
         const stored = await chromeApi.storage.sync.get({
           backendUrl: bg.DEFAULT_API_URL,
           gmailAutoCheck: true,
+          whatsappAutoCheck: false,
         });
         input.value = stored.backendUrl || bg.DEFAULT_API_URL;
         if (autoCheckBox) autoCheckBox.checked = Boolean(stored.gmailAutoCheck);
+        if (waAutoCheckBox) waAutoCheckBox.checked = Boolean(stored.whatsappAutoCheck);
       } else {
         input.value = bg.DEFAULT_API_URL;
         if (autoCheckBox) autoCheckBox.checked = true;
+        if (waAutoCheckBox) waAutoCheckBox.checked = false;
       }
       await updateAllowButtonVisibility();
     }
@@ -197,6 +201,17 @@
         statusEl.textContent = autoCheckBox.checked
           ? "Auto-check emails I open is now ON."
           : "Auto-check emails I open is now OFF.";
+      });
+    }
+
+    if (waAutoCheckBox) {
+      waAutoCheckBox.addEventListener("change", async () => {
+        if (chromeApi && chromeApi.storage && chromeApi.storage.sync) {
+          await chromeApi.storage.sync.set({ whatsappAutoCheck: Boolean(waAutoCheckBox.checked) });
+        }
+        statusEl.textContent = waAutoCheckBox.checked
+          ? "WhatsApp Web auto-check new incoming messages is now ON."
+          : "WhatsApp Web auto-check new incoming messages is now OFF.";
       });
     }
 

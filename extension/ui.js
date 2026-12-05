@@ -128,6 +128,19 @@
         color: #ffffff;
         border-color: #16a34a;
       }
+      .pause-wa-dock {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 2147483646;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .pause-wa-dock .pause-pill {
+        position: static;
+      }
       .pause-gmail-dock {
         position: fixed;
         right: 18px;

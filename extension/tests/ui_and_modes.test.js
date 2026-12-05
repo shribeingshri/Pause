@@ -278,6 +278,111 @@ test("WhatsApp PAUSE mode starts OFF, does nothing when OFF, and sends only clic
   ctrl.cleanup();
 });
 
+test("WhatsApp Web Auto incoming starts OFF by default and only analyses new .message-in bubbles when opted in", async () => {
+  const dom = new JSDOM(`
+    <div id="app">
+      <div id="pane-side"><span>Chat list item +91-7777777777</span></div>
+      <div id="main">
+        <div data-testid="conversation-panel-messages">
+          <div data-testid="msg-container" class="message-in">
+            <span data-testid="msg-text">Existing message already in chat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `);
+  const doc = dom.window.document;
+  const sentMessages = [];
+  let savedAuto = false;
+
+  const ctrl = whatsapp.initWhatsAppController({
+    document: doc,
+    window: dom.window,
+    extractors: ext,
+    ui,
+    syncStorage: {
+      get: async () => ({ whatsappAutoCheck: false }),
+      set: async (obj) => {
+        if ("whatsappAutoCheck" in obj) savedAuto = obj.whatsappAutoCheck;
+      },
+    },
+    sendMessage: async (msg) => {
+      sentMessages.push(msg);
+      return {
+        ok: true,
+        analysis: {
+          verdict: "likely_scam",
+          headline: "This message may be a scam.",
+          tactics: [{ id: "credential_request", label: "OTP request", matched_phrase: "Share your OTP" }],
+          safe_action: { headline: "Stop", steps: ["Never share your OTP."] },
+        },
+      };
+    },
+  });
+
+  await ctrl.readyPromise;
+  // Default must be OFF
+  assert.equal(ctrl.isAutoCheckOn(), false);
+  assert.equal(ctrl.autoPill.textContent, "Auto incoming: OFF");
+
+  const chatPanel = doc.querySelector('[data-testid="conversation-panel-messages"]');
+  const makeBubble = (cls, text) => {
+    const b = doc.createElement("div");
+    b.setAttribute("data-testid", "msg-container");
+    b.className = cls;
+    const sp = doc.createElement("span");
+    sp.setAttribute("data-testid", "msg-text");
+    sp.textContent = text;
+    b.appendChild(sp);
+    return b;
+  };
+
+  // New incoming message while OFF -> zero API calls
+  const msgWhileOff = makeBubble("message-in", "Share your OTP now");
+  chatPanel.appendChild(msgWhileOff);
+  ctrl.processAddedIncomingNodes([msgWhileOff]);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(sentMessages.length, 0);
+
+  // Opt IN via pill click -> persisted and active
+  ctrl.autoPill.click();
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(savedAuto, true);
+  assert.equal(ctrl.isAutoCheckOn(), true);
+  assert.equal(ctrl.autoPill.textContent, "Auto incoming: ON");
+
+  // Outgoing message (.message-out) -> ignored
+  const outgoing = makeBubble("message-out", "Share your OTP now");
+  chatPanel.appendChild(outgoing);
+  ctrl.processAddedIncomingNodes([outgoing]);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(sentMessages.length, 0);
+
+  // Incoming message in #pane-side chat list -> ignored
+  const sidebarMsg = makeBubble("message-in", "Sidebar scam text");
+  doc.getElementById("pane-side").appendChild(sidebarMsg);
+  ctrl.processAddedIncomingNodes([sidebarMsg]);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(sentMessages.length, 0);
+
+  // New incoming message in open chat while ON -> analysed once and shows warning card
+  const incomingScam = makeBubble("message-in", "Your KYC is blocked. Share your OTP immediately.");
+  chatPanel.appendChild(incomingScam);
+  ctrl.processAddedIncomingNodes([incomingScam]);
+  ctrl.processAddedIncomingNodes([incomingScam]); // duplicate event ignored
+  await new Promise((r) => setTimeout(r, 25));
+
+  assert.equal(sentMessages.length, 1);
+  assert.deepEqual(sentMessages[0], {
+    type: "ANALYZE",
+    text: "Your KYC is blocked. Share your OTP immediately.",
+    channel: "whatsapp",
+  });
+  const host = doc.getElementById(ui.HOST_ID);
+  assert.match(host.shadowRoot.textContent, /HIGH RISK/);
+  ctrl.cleanup();
+});
+
 test("In-page Shadow DOM error card shows Fix access button on permission_required", () => {
   const dom = new JSDOM("<!DOCTYPE html><body></body>");
   const doc = dom.window.document;
