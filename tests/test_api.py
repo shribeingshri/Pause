@@ -77,6 +77,44 @@ def test_analyze_endpoint_scam_and_legit():
     assert gmail_resp.json()["verdict"] == "likely_scam"
 
 
+def test_analyze_whatsapp_hinglish_links_and_legit_otp_warning():
+    rate_limiter.reset()
+    hinglish_scam = client.post(
+        "/api/analyze",
+        json={
+            "text": "Sir aapka SBI KYC aaj raat band ho jayega. Apna OTP abhi share karo warna account block ho jayega.",
+            "channel": "whatsapp",
+        },
+    )
+    assert hinglish_scam.status_code == 200
+    assert hinglish_scam.json()["verdict"] == "likely_scam"
+
+    link_scam = client.post(
+        "/api/analyze",
+        json={
+            "text": "India Post: Pay Rs 25 re-delivery fee at https://indiapost-track-fee.top within 12 hours or item will be returned.",
+            "channel": "whatsapp",
+        },
+    )
+    assert link_scam.status_code == 200
+    link_data = link_scam.json()
+    assert link_data["verdict"] == "likely_scam"
+    assert any(t["id"] == "link_or_download" for t in link_data["tactics"])
+
+    legit_wa = client.post(
+        "/api/analyze",
+        json={
+            "text": "HDFC Bank: 482910 is your OTP for Rs 1,250.00. NEVER share this OTP with anyone.",
+            "channel": "whatsapp",
+        },
+    )
+    assert legit_wa.status_code == 200
+    assert legit_wa.json()["verdict"] == "looks_ok"
+
+    empty_wa = client.post("/api/analyze", json={"text": "   ", "channel": "whatsapp"})
+    assert empty_wa.status_code == 422
+
+
 def test_analyze_input_validation_rejects_empty_and_oversized():
     rate_limiter.reset()
     r1 = client.post("/api/analyze", json={"text": "   ", "channel": "sms"})

@@ -27,6 +27,13 @@ node_modules/
 extension/node_modules/
 npm-debug.log*
 
+# Android build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+
 # OS & editor
 .DS_Store
 Thumbs.db
