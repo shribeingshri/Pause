@@ -19,62 +19,62 @@
 1. [The Problem](#1-the-problem)
 2. [Meet PAUSE](#2-meet-pause)
 3. [One Engine, Five Surfaces](#3-one-engine-five-surfaces)
-4. [Inside the Hybrid Risk Engine](#4-inside-the-hybrid-risk-engine)
-5. [URLhaus Threat Intelligence](#5-urlhaus-threat-intelligence)
-6. [The WhatsApp Integration Simulator](#6-the-whatsapp-integration-simulator)
-7. [PAUSE for Gmail and WhatsApp Web (Chrome Extension)](#7-pause-for-gmail-and-whatsapp-web-chrome-extension)
-8. [Android Companion App: Share to PAUSE](#8-android-companion-app-share-to-pause)
-9. [Data and Model Performance](#9-data-and-model-performance)
-10. [Quick Start](#10-quick-start)
-11. [API Reference](#11-api-reference)
-12. [Project Structure](#12-project-structure)
-13. [Testing and Quality](#13-testing-and-quality)
-14. [Privacy and Security by Design](#14-privacy-and-security-by-design)
-15. [Honest Limitations](#15-honest-limitations)
-16. [Roadmap](#16-roadmap)
-17. [Deployment](#17-deployment)
+4. [Walkthrough 1 — Web Checker & Emergency Rescue Flow](#4-walkthrough-1--web-checker--emergency-rescue-flow)
+5. [Walkthrough 2 — WhatsApp Integration Simulator (`/whatsapp-demo`)](#5-walkthrough-2--whatsapp-integration-simulator-whatsapp-demo)
+6. [Walkthrough 3 — Chrome Extension for Gmail & WhatsApp Web](#6-walkthrough-3--chrome-extension-for-gmail--whatsapp-web)
+7. [Walkthrough 4 — Android Companion App (`Share to PAUSE`)](#7-walkthrough-4--android-companion-app-share-to-pause)
+8. [Inside the Hybrid Risk Engine](#8-inside-the-hybrid-risk-engine)
+9. [URLhaus Threat Intelligence](#9-urlhaus-threat-intelligence)
+10. [Data Engineering & Model Evaluation](#10-data-engineering--model-evaluation)
+11. [Quick Start & Phone Wi-Fi Testing](#11-quick-start--phone-wi-fi-testing)
+12. [API Reference](#12-api-reference)
+13. [Project Structure](#13-project-structure)
+14. [Testing & Verification](#14-testing--verification)
+15. [Privacy & Security by Design](#15-privacy--security-by-design)
+16. [Honest Limitations](#16-honest-limitations)
+17. [Roadmap & Deployment](#17-roadmap--deployment)
 
 ---
 
 ## 1. The Problem
 
-Modern scams in India no longer look like broken-English spam. They are **psychological operations** that pair an **approach** (WhatsApp, SMS, email, a phone call, a fake courier link) with a **hook** built to break your judgement in minutes:
+Modern scams in India no longer look like broken-English spam. They are **psychological operations** that pair an **approach** (WhatsApp, SMS, email, a phone call, a fake courier link) with a **hook** engineered to break your calm in minutes:
 
-| Scam pattern | The hook |
+| Scam Pattern | Psychological Hook |
 |---|---|
-| **Digital arrest / fake police or CBI** | "Stay on this video call. Don't tell anyone. Pay into the RBI verification account." |
-| **Bank KYC / OTP / UPI PIN theft** | "Your account will be frozen tonight. Share your OTP to reactivate." |
-| **Fake courier and customs fees** | "Pay a ₹25 re-delivery fee within 12 hours or your parcel goes back." |
-| **Job and task deposit scams** | "Earn ₹4,500 daily liking videos. Pay a ₹999 registration fee to start." |
-| **Fake scholarships and prizes** | "You've won a ₹45,000 grant. Pay the processing fee before 6 PM." |
-| **Remote-access takeovers** | "Install AnyDesk so we can fix your account." |
-| **Family emergency impersonation** | "Papa, my phone broke. I'm in hospital. Send money to this UPI ID." |
+| **Digital arrest / fake police or CBI** | *"Stay on this video call. Don't tell anyone. Transfer to the RBI verification account."* |
+| **Bank KYC / OTP / UPI PIN theft** | *"Your account will be frozen tonight. Click this link and share your OTP to reactivate."* |
+| **Fake courier & customs fees** | *"Pay a ₹25 re-delivery fee within 12 hours or your parcel will be returned."* |
+| **Job & task deposit scams** | *"Earn ₹4,500 daily liking videos. Pay a ₹999 registration fee to start."* |
+| **Fake scholarships & grants** | *"You've won a ₹45,000 scholarship. Pay the ₹1,499 processing fee before 6 PM."* |
+| **Remote-access takeovers** | *"Install AnyDesk / QuickSupport so we can fix your account."* |
+| **Family emergency impersonation** | *"Papa, my phone broke. I'm in hospital. Send ₹18,000 urgently to this UPI ID."* |
 
-The people hit hardest are elders, first-time smartphone users, students, and job seekers. They are pushed to act **before they can think**.
+The people hit hardest are elders, first-time smartphone users, students, and job seekers. They are pressured to act **before they can pause and verify**.
 
 ---
 
 ## 2. Meet PAUSE
 
-PAUSE gives people back the one thing scammers try to take away: **a moment to think.**
+PAUSE gives users back the one thing scammers try to steal: **a moment to think.**
 
-Paste a message, open an email, or share a WhatsApp chat, and PAUSE will:
+Paste a message, open an email in Gmail, click a WhatsApp Web bubble, or share a message on Android, and PAUSE will:
 
-- 🛑 **Give a clear verdict.** `LIKELY SCAM` · `BE CAREFUL` · `LOOKS OK` · `NOT SURE`
-- 🔍 **Point to the exact words** that triggered the warning, quoted straight from the message.
-- 🧠 **Name the manipulation tactic** in plain language: urgency, fear, secrecy, a fake authority, an upfront fee.
-- 🌐 **Check links** against the abuse.ch **URLhaus** malware database.
-- ✅ **Tell you what to do next**, step by step.
-- 🚑 **Help you recover** if you already paid or shared something: helpline **1930**, **cybercrime.gov.in**, **Sanchar Saathi Chakshu**, and a complaint summary that is generated **only in your browser**.
+- 🛑 **Deliver a clear verdict:** `LIKELY SCAM` · `BE CAREFUL` · `LOOKS OK` · `NOT SURE`
+- 🔍 **Highlight exact evidence phrases** quoted directly from the message—never invented
+- 🧠 **Name the manipulation tactic** in plain English (urgency, fear, secrecy, authority impersonation, upfront fee)
+- 🌐 **Check extracted links** against abuse.ch **URLhaus** malware intelligence
+- ✅ **Give concrete safe actions** and things to avoid doing
+- 🚑 **Provide an immediate Rescue Flow** if someone already paid or shared details: India helpline **1930**, **cybercrime.gov.in**, **Sanchar Saathi Chakshu**, and a **100% browser-only** complaint summary generator
 
 > [!IMPORTANT]
-> PAUSE is built to be **honest about uncertainty**. When the signals disagree, it says **NOT SURE** instead of guessing. It never calls an unknown link "safe."
+> PAUSE is built to be **honest about uncertainty**. When signals disagree, it returns **NOT SURE** instead of guessing. Unknown URLs are **never** labeled "safe."
 
 ---
 
 ## 3. One Engine, Five Surfaces
 
-One shared FastAPI backend powers every surface. Every verdict, on every platform, comes from the **same** risk engine.
+One shared FastAPI backend powers every surface. Every verdict, on every platform, comes from the **same** hybrid risk engine.
 
 ```mermaid
 flowchart LR
@@ -102,270 +102,251 @@ flowchart LR
     E --> V["Verdict + Evidence + Safe Action"]
 ```
 
-| # | Surface | What it does | Where |
+| # | Surface | What It Does | Entry Point |
 |---|---|---|---|
-| 1 | **Web App** | Paste any message, see highlighted evidence, get safe actions, and use the "I already paid or shared something" rescue flow. | [`static/`](static/) |
-| 2 | **WhatsApp Simulator** | A fully interactive WhatsApp-style prototype with 10 realistic scenarios and a hands-free **Live Demo**. Every verdict is real. | [`/whatsapp-demo`](static/whatsapp_demo.html) |
-| 3 | **Gmail Auto-Check** | Open an email in Gmail and a PAUSE verdict card appears inside the page. No copy, no paste, no click. | [`extension/gmail.js`](extension/gmail.js) |
-| 4 | **WhatsApp Web Click-to-Check** | Turn on PAUSE mode, click any message, and see the verdict right under it. | [`extension/whatsapp.js`](extension/whatsapp.js) |
-| 5 | **Android Share to PAUSE** | Long-press a WhatsApp message, tap **Share → PAUSE**, and get the verdict. | [`android/`](android/) |
+| 1 | **Web App** | Manual message checker, 8 curated examples, exact phrase highlighting, and emergency Rescue Flow. | [`/`](static/index.html) |
+| 2 | **WhatsApp Simulator** | Interactive WhatsApp-style prototype with 10 multi-message scenarios and hands-free **Live Demo** mode. | [`/whatsapp-demo`](static/whatsapp_demo.html) |
+| 3 | **Gmail Auto-Check** | Buyhatke-style contextual overlay inside Gmail Web—analyses opened emails automatically. | [`extension/gmail.js`](extension/gmail.js) |
+| 4 | **WhatsApp Web Shield** | Click-to-check `PAUSE mode` plus optional opt-in incoming message checking inside WhatsApp Web. | [`extension/whatsapp.js`](extension/whatsapp.js) |
+| 5 | **Android Companion App** | Native Kotlin + Jetpack Compose app—long-press any WhatsApp message and tap **Share → PAUSE**. | [`android/`](android/) |
 
 ---
 
-## 4. Inside the Hybrid Risk Engine
+## 4. Walkthrough 1 — Web Checker & Emergency Rescue Flow
 
-PAUSE does not rely on a single black-box score. It combines **explainable rules**, **trained models**, and **live threat intelligence**, then fuses them with conservative logic designed to keep false alarms low.
+### Step 1: Landing Page & Gmail Extension Showcase
 
-### Layer A: Manipulation Rules Engine ([`app/rules.py`](app/rules.py))
+Visiting `http://localhost:8000/` introduces PAUSE's core promise alongside a live interactive preview of how **PAUSE for Gmail** protects an inbox, plus one-click links to the **WhatsApp Simulator** (`/whatsapp-demo`) and **Chrome Extension Installer** (`/install`).
 
-Detects **14 manipulation tactics** and returns the **exact phrase** that matched:
+![PAUSE Homepage and Gmail Extension Showcase](docs/screenshots/01_home_hero_gmail_showcase.png)
 
-| High severity | Medium severity | Low severity |
-|---|---|---|
-| `credential_request` · `fear_threat_arrest` · `authority_impersonation` · `secrecy_isolation` · `stay_on_line` · `install_remote_app` · `unusual_payment` · `emotional_family_emergency` | `urgency_deadline` · `upfront_fee` · `too_good_reward` · `link_or_download` · `identity_channel_mismatch` | `channel_switch` |
+### Step 2: Checking a Suspicious Message
 
-**Smart distinction:** PAUSE knows the difference between a scammer saying *"Share your OTP"* and a bank saying *"NEVER share this OTP with anyone."* Real bank alerts and safety reminders are recognised as legitimate. **Hinglish** hooks such as *"Apna OTP abhi share karo"* and *"kisi ko mat batana"* are caught too.
+Scroll to **Check before you reply, click, or pay**, paste any SMS/WhatsApp/email/call transcript—or click one of the 8 built-in example chips (such as **Bank KYC scam**)—and click **Check this now**:
 
-### Layer B: Trained ML Classifiers ([`app/ml.py`](app/ml.py))
+1. PAUSE sends `POST /api/analyze` to the FastAPI backend.
+2. The verdict banner displays **`LIKELY SCAM`**, the detected category (*Bank KYC / OTP / Account Block Scam*), and the scam stage (*approach* / *hook* / *both*).
+3. **Exact phrase highlighting** marks the suspicious spans inside the original text via safe DOM text nodes (`textContent`).
+4. Each triggered **manipulation tactic** explains *why* it is risky (*OTP, PIN, or Credential Request*, *Fear, Arrest Threat, or Account Freeze*, *Artificial Urgency*, *Suspicious Action Link*).
+5. Any extracted URLs show their **URLhaus Threat Intelligence** status, followed by **Recommended safe action** and **What to avoid doing**.
 
-Four scikit-learn pipelines, each tuned for a different kind of text:
+![PAUSE Web Checker Likely Scam Verdict](docs/screenshots/02_web_checker_scam_verdict.png)
 
-| Model | Built for |
-|---|---|
-| `sms_classifier` | Single SMS / WhatsApp messages (scam vs. legit) |
-| `sms_category_classifier` | Scam type (4 classes) |
-| `conversation_classifier` | Multi-turn chat transcripts |
-| `call_classifier` | Hinglish phone-call transcripts |
+### Step 3: "I already paid or shared something" Rescue Flow
 
-Each uses word (1–2) + character (3–5) **TF-IDF** features with class-balanced **Logistic Regression**. PAUSE routes each message to the right model automatically.
+If a user has already fallen for a scam, clicking **I already paid or shared something** jumps directly to the Rescue section:
 
-### Threat Intelligence: URLhaus ([`app/services/urlhaus_service.py`](app/services/urlhaus_service.py))
+- Immediate India emergency contacts: **1930** (National Cyber Crime Helpline), **cybercrime.gov.in**, and **Sanchar Saathi Chakshu**.
+- **6 situation-specific checklists**: *Money transferred*, *OTP or PIN shared*, *Bank or card details shared*, *Aadhaar or documents shared*, *Remote-access app installed*, and *Suspicious link opened*.
+- **100% Browser-Only Complaint Summary Generator**: Generates a clean incident summary for 1930 or the user's bank **without sending a single character to PAUSE's server**.
 
-Every link in the message is extracted and checked against the URLhaus database of known malware-distribution URLs. [Details below.](#5-urlhaus-threat-intelligence)
-
-### Layer C: Optional Gemini Explanation ([`app/llm.py`](app/llm.py))
-
-When `GEMINI_API_KEY` is set, Gemini rewrites the summary in friendlier language. User text is treated as **untrusted data**, and any "quote" from the model that is not an **exact substring** of the original message is removed. Without a key, PAUSE runs **fully offline** on its own rules and models.
-
-### Verdict Fusion ([`app/analyzer.py`](app/analyzer.py))
-
-- A **critical tactic** (OTP request, arrest threat, remote-access app, unusual payment) means the verdict can **never** be `LOOKS OK`.
-- A **URLhaus match** raises the verdict to `LIKELY SCAM` with **high** confidence.
-- A link **not found** in URLhaus **never** lowers a warning.
-- If rules and ML **disagree**, PAUSE says `NOT SURE` or `BE CAREFUL` rather than overstating its certainty.
+![PAUSE Emergency Rescue Flow and Browser-Only Complaint Generator](docs/screenshots/03_rescue_flow.png)
 
 ---
 
-## 5. URLhaus Threat Intelligence
-
-PAUSE integrates the official **abuse.ch URLhaus API** as an external threat-intelligence layer.
-
-| | |
-|---|---|
-| **Endpoint** | `POST https://urlhaus-api.abuse.ch/v1/url/` |
-| **Auth** | `Auth-Key` header, read from the backend `.env` only |
-| **Fields used** | `query_status`, `url_status`, `threat`, `tags`, `date_added`, `blacklists`, `payloads` |
-| **Caching** | Thread-safe in-memory TTL cache (`URLHAUS_CACHE_TTL_SECONDS`, default `900`) |
-| **Timeout** | `URLHAUS_TIMEOUT_SECONDS`, default `5.0` |
-| **Max links per message** | `URLHAUS_MAX_URLS`, default `5` |
-
-**A dedicated URL extractor** ([`app/url_extractor.py`](app/url_extractor.py)) finds links in plain text **and** real `<a href>` destinations in HTML email. It handles trailing punctuation, shorteners (`bit.ly`, `tinyurl.com`, and more), duplicates, malformed URLs, and international domain names. **It never visits a link.**
-
-**How results are reported:**
-
-| URLhaus says | PAUSE says |
-|---|---|
-| `ok` (match) | 🔴 **Known malware-distribution URL detected.** Verdict raised to `LIKELY SCAM`. |
-| `no_results` | ⚪ **URL not found in URLhaus database.** Never "safe." Unknown links can still be phishing. |
-| Error / timeout / no key | ⚪ **Lookup unavailable.** Rules and ML still decide. |
-
-> [!CAUTION]
-> The Auth-Key lives **only** in the gitignored backend `.env`. It is never sent to the web app, the Chrome extension, logs, error messages, or API responses, and it is never committed to Git.
-
-**Setup:**
-
-1. Get a free Community Auth-Key at https://auth.abuse.ch/
-2. `cp .env.example .env`
-3. Set `URLHAUS_AUTH_KEY=your_key_here`
-4. Confirm with `GET /healthz` → `"urlhaus_configured": true`
-
----
-
-## 6. The WhatsApp Integration Simulator
+## 5. Walkthrough 2 — WhatsApp Integration Simulator (`/whatsapp-demo`)
 
 > **PAUSE WhatsApp Simulator — Interactive prototype**
 >
 > This prototype demonstrates how PAUSE could analyse incoming WhatsApp messages and provide contextual scam warnings. Real WhatsApp integration is a proposed future implementation.
 
-Open **`/whatsapp-demo`** and see what scam protection inside a messenger could feel like.
+Designed for hackathon evaluators and product demos, `/whatsapp-demo` lets anyone experience real-time scam detection inside a responsive, WhatsApp-inspired messenger—powered live by PAUSE's real `/api/analyze` pipeline.
 
-### The experience
+### Desktop Experience: Inline Security Alerts & URLhaus Checks
 
-- 💬 A familiar **chat list** with avatars, timestamps, search, and **All / Suspicious / Legitimate** filters
-- 🟢 Incoming and outgoing **message bubbles** with read ticks (`✓✓`) and smooth entry animations
-- ✍️ **Send your own messages**, or deliver any text as a **simulated incoming message**
-- ➕ **+ Incoming Message** delivers the next scripted message in the current chat
-- ▶️ **Start Live Demo** plays a curated sequence across chats automatically, with **Pause**, **Resume**, and **Stop**
-- 🛡️ A **PAUSE security alert** appears directly under each incoming message
-- 📱 Fully **responsive**: on phones it switches between the chat list and the conversation, just like a real messenger
+![PAUSE WhatsApp Simulator Desktop View](docs/screenshots/04_whatsapp_simulator_scam.png)
 
-### The 10 built-in scenarios
+### Mobile Experience: Responsive View & Zero False Alarms on Legit Alerts
 
-| Suspicious | Legitimate |
+![PAUSE WhatsApp Simulator Mobile View Showing Looks OK](docs/screenshots/05_whatsapp_simulator_legit_mobile.png)
+
+### How to Walk Through the Simulator
+
+1. **Browse or search 10 preloaded multi-message scenarios** using the sidebar search bar or **All (10) / Suspicious (7) / Legitimate (3)** filter pills:
+   - **Suspicious (7):** *1. Fake scholarship payment scam*, *2. Bank KYC suspension scam*, *3. UPI PIN theft*, *4. Fake parcel delivery message*, *5. OTP harvesting*, *6. Job offer registration-fee scam*, *7. Hinglish bank fraud conversation*.
+   - **Legitimate (3):** *8. Legitimate family conversation*, *9. Legitimate bank notification*, *10. Legitimate OTP safety warning* (verifying PAUSE never cries wolf on genuine bank safety reminders).
+2. **Trigger Live Demo:** Click **Start Live Demo** to stream a curated sequence of scam, Hinglish, URLhaus, and legitimate messages across chats automatically—complete with **Pause**, **Resume**, and **Stop** controls.
+3. **Simulate Custom Messages:** Type any message into the bottom composer and click:
+   - **Send** to send it as your outgoing reply (with `✓✓` read ticks).
+   - **Simulate Incoming** to deliver it as an incoming message, triggering live `/api/analyze` (`channel: "whatsapp"`) with a loading spinner and an inline PAUSE security card directly beneath the bubble.
+4. **Click `+ Incoming Message`** to advance the current scenario's scripted follow-up messages, or **Reset Chat** to clear the thread and re-run live analysis.
+
+### Real vs. Simulated
+
+| ✅ Real (Production PAUSE Engine) | 🎭 Simulated (Prototype UI) |
 |---|---|
-| 1. Fake scholarship payment | 8. Family conversation |
-| 2. Bank KYC suspension | 9. Real bank transaction alert |
-| 3. UPI PIN theft | 10. Real "never share your OTP" warning |
-| 4. Fake parcel delivery fee | |
-| 5. OTP harvesting | |
-| 6. Job offer registration fee | |
-| 7. Hinglish bank fraud | |
+| Every verdict via `POST /api/analyze` (`channel: "whatsapp"`) | Messenger layout, contact avatars, and chat list |
+| 14-tactic Rules Engine + 4 trained ML models | 10 preloaded conversation threads |
+| Live URLhaus malware-URL lookups & optional Gemini | `+ Incoming Message` & `Start Live Demo` timer |
+| Highlighted evidence phrases, tactics, and safe actions | Message timestamps and `✓✓` read ticks |
 
-Each scenario is a realistic multi-message conversation.
-
-### What each inline alert shows
-
-- Verdict (`LIKELY SCAM` / `BE CAREFUL` / `LOOKS OK` / `NOT SURE`) and risk level
-- Suspicious phrases, highlighted inside the original bubble
-- Manipulation tactics, each with a short explanation
-- URLhaus results for every link
-- Recommended safe action
-- Analysis engine used (for example `rules+ml+urlhaus`)
-
-### Real vs. simulated
-
-| ✅ Real | 🎭 Simulated |
-|---|---|
-| Every verdict, from `POST /api/analyze` with `channel: "whatsapp"` | The chat interface, contacts, and conversations |
-| Rules engine, ML models, URLhaus lookups, optional Gemini | The incoming-message timer and the Live Demo script |
-| Phrase highlighting, tactics, and safe actions | Read ticks and timestamps |
-
-**Integrity guarantees:**
-
-- No fake detection engine and no random verdicts. If the backend is offline or times out, the alert says **Analysis Unavailable** and offers **Retry**. It never invents a result.
-- A numeric confidence is shown **only** if the backend provides a calibrated value. PAUSE's ML scores are uncalibrated, so no percentage is shown.
-- All message text is rendered with `textContent`, so HTML or script in a message can never run.
-- Not affiliated with WhatsApp. The simulator is never connected to anyone's real WhatsApp account.
+**Integrity & Safety Guarantees:**
+- **Zero fake verdicts:** If the backend is offline or times out, PAUSE displays **Analysis Unavailable** with a **Retry analysis** button—never a guessed verdict.
+- **No uncalibrated percentages:** Numeric confidence is only shown if calibrated; because PAUSE's TF-IDF + LogisticRegression scores are uncalibrated, no misleading `%` is displayed.
+- **XSS-proof:** All untrusted message text is rendered strictly via `textContent`.
 
 ---
 
-## 7. PAUSE for Gmail and WhatsApp Web (Chrome Extension)
+## 6. Walkthrough 3 — Chrome Extension for Gmail & WhatsApp Web
 
-A **Chrome Manifest V3** extension (v1.2.0) brings PAUSE into the places people actually read messages.
+PAUSE's **Chrome Manifest V3 extension (v1.2.0)** brings the same protection directly into **Gmail Web** and **WhatsApp Web**, using isolated **Shadow DOM** cards so page styles never break and untrusted content stays sandboxed.
 
-### 📧 Gmail: protection that works on its own
+### Installing the Extension (`/install`)
 
-Inspired by contextual shopping assistants like Buyhatke, but built for safety:
+Visit `http://localhost:8000/install` for a 7-step visual installation guide and one-click ZIP download (`pause-chrome-extension.zip`), or load `extension/` directly as an unpacked extension:
 
-1. Open Gmail. PAUSE starts automatically.
-2. Open an email. PAUSE detects it.
-3. It extracts the **sender**, **sender email**, **subject**, **body**, and **real link destinations**.
-4. A clean verdict card appears **inside Gmail**, in an isolated **Shadow DOM**.
-5. Open another email and the card updates. Repeat visits are **deduplicated**, so no repeated API calls.
+![PAUSE Chrome Extension 7-Step Install Guide](docs/screenshots/06_install_extension.png)
 
-Built with a `MutationObserver` for Gmail's single-page navigation, a dedicated extraction module, and a background service worker for backend calls. **Auto-check** has a visible ON/OFF switch.
+1. Start the PAUSE backend (`uvicorn app.main:app --host 0.0.0.0 --port 8000`) or use your deployed URL.
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select [`extension/`](extension/) (or unzip `pause-chrome-extension.zip` downloaded from `/install`).
+4. Click the PAUSE toolbar icon and click **Allow access** to grant host permission strictly for your configured backend origin (no broad `<all_urls>`).
 
-### 💬 WhatsApp Web: you stay in control
+### How It Works in Gmail Web (`extension/gmail.js`)
 
-- **PAUSE mode starts OFF.** Turn it ON and click a message to check it.
-- Only the **clicked message text** is sent. No contact names, phone numbers, or chat history.
-- An optional, **opt-in** mode can check new incoming messages.
+Inspired by Buyhatke's contextual shopping overlay:
+1. Open Gmail (`https://mail.google.com/`). PAUSE initializes automatically with a `MutationObserver` watching Gmail's single-page navigation.
+2. Open any individual email. PAUSE extracts **only that email's** sender name, sender email, subject, visible body, and actual `<a href>` link destinations (never your inbox list, never attachments).
+3. Repeat visits to the same email are **deduplicated** to avoid redundant API calls.
+4. A compact verdict card appears right inside Gmail. Clicking **Details** expands manipulation tactics, URLhaus results, and safe actions; toggling **Auto-check: ON/OFF** pauses automatic checking anytime.
 
-### 🔐 Permissions done right
+### How It Works in WhatsApp Web (`extension/whatsapp.js`)
 
-- A real **Allow access** button requests host permission **only** for your PAUSE server's origin.
-- Falls back to the Settings page if the permission popup closes.
-- Right-click **Check with PAUSE** works on selected text on any page.
+- **Privacy-first default:** **PAUSE mode starts OFF.** Nothing in your WhatsApp Web inbox is read automatically.
+- Turn **PAUSE mode: ON** in the floating badge and click any single message bubble to inspect only that message's text (excluding contact names, timestamps, and chat history).
+- An optional **Auto incoming** toggle lets users opt in to checking newly arriving `.message-in` bubbles.
+- **Any webpage:** Select text anywhere, right-click → **Check with PAUSE** to see an inline Shadow DOM verdict card on the spot.
 
-**Install:**
-
-1. Start the backend (see [Quick Start](#10-quick-start)) or use your deployed URL.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose [`extension/`](extension/). You can also download the packaged ZIP from the web app's `/install` page.
-4. Click the PAUSE icon, then **Allow access**.
-5. Open Gmail or WhatsApp Web.
-
-See [`extension/README.md`](extension/README.md) for full details.
+See [`extension/README.md`](extension/README.md) for architecture details and troubleshooting.
 
 ---
 
-## 8. Android Companion App: Share to PAUSE
+## 7. Walkthrough 4 — Android Companion App (`Share to PAUSE`)
 
-A native **Kotlin + Jetpack Compose** app in [`android/`](android/).
+For mobile WhatsApp users, [`android/`](android/) provides a native **Kotlin + Jetpack Compose** companion app:
 
-1. Long-press a suspicious WhatsApp message.
+1. Long-press any suspicious message inside WhatsApp on Android.
 2. Tap **Share → PAUSE**.
-3. See the verdict, suspicious phrases, tactics, links, and safe actions.
-
-It uses Android's standard `ACTION_SEND` share intent and calls the same `/api/analyze` endpoint.
+3. Android dispatches a standard `ACTION_SEND` (`text/plain`) intent to PAUSE, which sends `{"text": "...", "channel": "whatsapp"}` to your PAUSE backend.
+4. View the full verdict (`LIKELY SCAM`, `BE CAREFUL`, `LOOKS OK`, `NOT SURE`), highlighted phrases, manipulation tactics, extracted links, and safe actions.
 
 > [!NOTE]
-> WhatsApp offers no public API for reading personal chats. PAUSE respects that boundary: it uses explicit, user-initiated sharing and never reads private databases or touches end-to-end encryption.
+> WhatsApp does not provide a public API to read personal chats on Android. PAUSE respects that boundary: it relies strictly on explicit user-initiated `ACTION_SEND` sharing and never reads private databases or bypasses encryption.
 
-See [`android/README.md`](android/README.md) for build instructions.
+See [`android/README.md`](android/README.md) for Gradle build and APK installation instructions.
 
 ---
 
-## 9. Data and Model Performance
+## 8. Inside the Hybrid Risk Engine
 
-### Seven datasets, carefully cleaned
+PAUSE never relies on a single black-box probability. It fuses **4 complementary layers** in [`app/analyzer.py`](app/analyzer.py):
 
-All datasets were inspected with [`scripts/inspect_datasets.py`](scripts/inspect_datasets.py). Full notes are in [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md).
+### Layer A — 14-Tactic Manipulation Rules Engine ([`app/rules.py`](app/rules.py))
 
-| Dataset | Format | Raw rows | Unique texts | Used for |
+| Severity | Tactics Detected |
+|---|---|
+| **High** | `credential_request` · `fear_threat_arrest` · `authority_impersonation` · `secrecy_isolation` · `stay_on_line` · `install_remote_app` · `unusual_payment` · `emotional_family_emergency` |
+| **Medium** | `urgency_deadline` · `upfront_fee` · `too_good_reward` · `link_or_download` · `identity_channel_mismatch` |
+| **Low** | `channel_switch` |
+
+- **OTP Request vs. OTP Safety Warning:** Distinguishes *"Share your OTP immediately"* from legitimate bank reminders like *"NEVER share this OTP with anyone"*.
+- **Hinglish Coverage:** Detects Romanized Hindi scam hooks (*"Apna OTP abhi share karo"*, *"kisi ko mat batana"*, *"call mat kaatna"*, *"turant verification fee bhejo"*).
+
+### Layer B — Trained Scikit-Learn ML Models ([`app/ml.py`](app/ml.py))
+
+Four modality-specific pipelines using `FeatureUnion` of word `(1, 2)` and character `char_wb (3, 5)` TF-IDF + class-balanced `LogisticRegression`:
+
+| Model Artifact | Role |
+|---|---|
+| `sms_classifier.joblib` | Binary scam vs. legit classification for SMS, WhatsApp, and email |
+| `sms_category_classifier.joblib` | 4-class scam category prediction |
+| `conversation_classifier.joblib` | Multi-turn scam dialogue classification |
+| `call_classifier.joblib` | Hinglish phone-call transcript classification (blended with `sms_classifier` for English calls) |
+
+### Threat Intelligence — URLhaus ([`app/services/urlhaus_service.py`](app/services/urlhaus_service.py))
+
+Extracts links safely without visiting them and checks them against URLhaus.
+
+### Layer C — Optional Gemini Explanation ([`app/llm.py`](app/llm.py))
+
+When `GEMINI_API_KEY` is configured, generates plain-language explanations while treating user text as untrusted data and stripping any LLM quote that is not an **exact substring** of the input. Without `GEMINI_API_KEY`, PAUSE runs **100% offline** on Rules + ML.
+
+### Verdict Fusion Rules
+
+- Any **critical tactic** (`credential_request`, `install_remote_app`, `fear_threat_arrest`, `unusual_payment`) prevents `looks_ok`.
+- Any **URLhaus `match_found`** elevates the verdict to `likely_scam` (`high` confidence) and prepends `malware_url_urlhaus`.
+- A URLhaus `not_found` **never** downgrades Rules/ML warnings.
+- When Rules and ML disagree, PAUSE returns `not_sure` or `be_careful` rather than guessing.
+
+---
+
+## 9. URLhaus Threat Intelligence
+
+PAUSE integrates the official **abuse.ch URLhaus API** via [`app/url_extractor.py`](app/url_extractor.py) and [`app/services/urlhaus_service.py`](app/services/urlhaus_service.py).
+
+| Setting / Detail | Value / Behavior |
+|---|---|
+| **Endpoint** | `POST https://urlhaus-api.abuse.ch/v1/url/` |
+| **Authentication** | `Auth-Key` header read strictly from backend `.env` (`URLHAUS_AUTH_KEY`) |
+| **Safe URL Extraction** | Extracts plain-text HTTP/HTTPS/www links and HTML `<a href>` destinations; handles punctuation, shorteners (`bit.ly`, `tinyurl.com`, etc.), duplicates, malformed URLs, and IDN punycode—**never visits links** |
+| **Caching & Timeouts** | Thread-safe in-memory TTL cache (`URLHAUS_CACHE_TTL_SECONDS=900`), `URLHAUS_TIMEOUT_SECONDS=5.0`, `URLHAUS_MAX_URLS=5` |
+
+| URLhaus Response | PAUSE Behavior |
+|---|---|
+| `query_status == "ok"` | Elevates to `LIKELY SCAM`, flags **Known malware-distribution URL detected**, lists threat type, status, tags, blacklists, and payloads |
+| `query_status == "no_results"` | Reports **"URL not found in URLhaus database."** — **never** claims the URL is safe |
+| Timeout / HTTP error / missing key | Gracefully falls back to Rules + ML without crashing or leaking secrets |
+
+> [!CAUTION]
+> `URLHAUS_AUTH_KEY` lives **only** in your gitignored `.env` file. It is never sent to the frontend, Chrome extension, Android app, logs, error messages, or API responses.
+
+---
+
+## 10. Data Engineering & Model Evaluation
+
+All 7 workspace datasets were inspected with [`scripts/inspect_datasets.py`](scripts/inspect_datasets.py) (see [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md)):
+
+| Raw Folder | Format | Raw Rows | Unique Texts | How Used |
 |---|---|---:|---:|---|
-| `scam-dataset/` | CSV | 14,000 | 14,000 | SMS scam detection + 4-class category |
-| `india-spam-sms/` | Parquet | 20,010 | 19,230 | Indian SMS spam vs. ham |
-| `ScamShield-IN/` | JSONL | 8,066 | 578 labeled | Filtered fraud vs. legit SMS |
-| `sms+spam+collection/` | TSV | 5,574 | 5,171 | UCI SMS baseline |
-| `scammer-conversation/` | CSV | 1,000 | 758 | Multi-turn conversations |
-| `scam-dialogue/` | CSV | 1,600 | 1,598 | Multi-turn scam dialogues |
-| `hinglish-call-dataset/` | CSV | 10,000 | 743 | Hinglish call transcripts |
+| `scam-dataset/` | CSV | 14,000 | 14,000 | `sms_classifier` + 4-class `sms_category_classifier` |
+| `india-spam-sms/` | Parquet | 20,010 | 19,230 | `sms_classifier` (Indian SMS spam/ham) |
+| `ScamShield-IN/` | JSONL | 8,066 | 578 labeled | Filtered valid `legit`/`fraud` rows |
+| `sms+spam+collection/` | TSV | 5,574 | 5,171 | `sms_classifier` (UCI baseline) |
+| `scammer-conversation/` | CSV | 1,000 | 758 | `conversation_classifier` |
+| `scam-dialogue/` | CSV | 1,600 | 1,598 | `conversation_classifier` |
+| `hinglish-call-dataset/` | CSV | 10,000 | 743 | `call_classifier` (deduplicated Hinglish calls) |
 
-**Engineering decisions that matter:**
+- **Leak-free splits:** Text is normalized and deduplicated before a deterministic (`random_state=42`) 70% / 15% / 15% stratified split (`train.csv`: 15,123; `val.csv`: 3,240; `eval_set.csv`: 3,243).
+- **Zero untrusted `.pkl` execution:** Raw `.pkl` files inside dataset folders are never loaded, and raw datasets are excluded from Git.
 
-- **Deduplicated before splitting**, so no text appears in both training and test data. The Hinglish set alone shrank from 10,000 rows to 743 unique texts.
-- **Deterministic 70 / 15 / 15 stratified split** (`random_state=42`): 15,123 train, 3,240 validation, 3,243 test.
-- **Untrusted `.pkl` files in raw datasets are never loaded.** Raw data stays out of Git, which is verified by [`scripts/check_repo_clean.sh`](scripts/check_repo_clean.sh).
+### Live Model Evaluation Dashboard (`/eval`)
 
-### Held-out model results
+![PAUSE Model Evaluation Page](docs/screenshots/07_model_evaluation.png)
 
-| Model | Test rows | Accuracy | Precision | Scam recall | F1 | Legit false-positive rate |
-|---|---:|---:|---:|---:|---:|---:|
-| `sms_classifier` | 2,777 | **0.9935** | 0.9934 | 0.9870 | **0.9902** | **0.32%** |
-| `conversation_classifier` | 354 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.00% |
-| `call_classifier` | 112 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.00% |
-| `sms_category_classifier` | 733 | 0.9795 | — | — | 0.9797 (macro) | — |
-
-> [!NOTE]
-> The conversation and call corpora are synthetic or templated, which is why they score perfectly. That is exactly why PAUSE pairs ML with an explainable rules engine and tests itself on **42 handwritten, realistic cases**.
-
-### The hybrid engine beats either layer alone
-
-| Dataset | Engine | Decided / total | Not sure | Precision | Scam recall | F1 | Legit FPR |
+| Dataset | Engine | Decided / Total | Not Sure | Precision | Scam Recall | F1 | Legit FPR |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Handwritten cases | Rules only | 42 / 42 | 0 | 1.0000 | 1.0000 | 1.0000 | 0.00% |
-| Handwritten cases | ML only | 42 / 42 | 0 | 0.9545 | 0.9130 | 0.9333 | 5.26% |
-| Handwritten cases | **Hybrid** | **41 / 42** | **1** | **1.0000** | **1.0000** | **1.0000** | **0.00%** |
-| Test set | Rules only | 3,243 / 3,243 | 0 | 0.9851 | 0.5574 | 0.7120 | 0.49% |
-| Test set | ML only | 3,243 / 3,243 | 0 | 0.9949 | 0.9899 | 0.9924 | 0.29% |
-| Test set | **Hybrid** | **3,181 / 3,243** | **62** | **0.9911** | **0.9902** | **0.9907** | **0.49%** |
+| `handwritten_cases.csv` | `rules_only` | 42 / 42 | 0 | 1.0000 | 1.0000 | 1.0000 | 0.0000 |
+| `handwritten_cases.csv` | `ml_only` | 42 / 42 | 0 | 0.9545 | 0.9130 | 0.9333 | 0.0526 |
+| `handwritten_cases.csv` | **`hybrid`** | **41 / 42** | **1** | **1.0000** | **1.0000** | **1.0000** | **0.0000** |
+| `eval_set.csv` | `rules_only` | 3,243 / 3,243 | 0 | 0.9851 | 0.5574 | 0.7120 | 0.0049 |
+| `eval_set.csv` | `ml_only` | 3,243 / 3,243 | 0 | 0.9949 | 0.9899 | 0.9924 | 0.0029 |
+| `eval_set.csv` | **`hybrid`** | **3,181 / 3,243** | **62** | **0.9911** | **0.9902** | **0.9907** | **0.0049** |
 
-On realistic handwritten messages, the hybrid engine caught **every scam with zero false alarms**, and it marked the one case it could not settle as `NOT SURE` instead of guessing. Full confusion matrices and error analysis are in [`docs/EVAL.md`](docs/EVAL.md) and on the live `/eval` page.
+Full confusion matrices and error analysis are in [`docs/EVAL.md`](docs/EVAL.md).
 
 ---
 
-## 10. Quick Start
+## 11. Quick Start & Phone Wi-Fi Testing
 
 ```bash
 # 1. Install dependencies (Python 3.12)
 pip install -r requirements.txt
 
-# 2. Configure optional keys (URLhaus, Gemini)
+# 2. Configure optional API keys (URLhaus, Gemini)
 cp .env.example .env
 
-# 3. (Optional) Rebuild the data pipeline and models.
-#    Pre-built artifacts already ship in data/ and artifacts/.
+# 3. (Optional) Re-run data preparation, training, and evaluation
+#    Pre-generated splits and trained .joblib artifacts already ship in data/ and artifacts/.
 python3 scripts/inspect_datasets.py
 python3 scripts/prepare_data.py
 python3 scripts/train_model.py
@@ -375,53 +356,49 @@ python3 scripts/evaluate.py
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-| Open | To see |
+| URL | Surface |
 |---|---|
-| http://localhost:8000/ | Web checker and rescue flow |
-| http://localhost:8000/whatsapp-demo | WhatsApp Integration Simulator |
-| http://localhost:8000/install | Chrome extension install guide |
-| http://localhost:8000/eval | Model evaluation dashboard |
-| http://localhost:8000/docs | Interactive API docs |
+| `http://localhost:8000/` | Web Checker, Gmail Showcase & Rescue Flow |
+| `http://localhost:8000/whatsapp-demo` | Interactive WhatsApp Simulator |
+| `http://localhost:8000/install` | Chrome Extension 7-Step Install Guide & ZIP |
+| `http://localhost:8000/eval` | Live Model & Hybrid Engine Evaluation |
+| `http://localhost:8000/privacy` | Privacy & Security Commitments |
+| `http://localhost:8000/docs` | FastAPI Interactive Swagger Docs |
 
-### 📱 Try it on your phone
+### Testing on a Phone Over the Same Wi-Fi
 
-Because the server binds to `0.0.0.0`, any phone on the **same Wi-Fi** can open PAUSE:
+Because `uvicorn` binds to `0.0.0.0:8000` and `/whatsapp-demo` uses relative same-origin API/static paths:
 
 ```bash
-ipconfig getifaddr en0          # macOS: prints your local IP, e.g. 192.168.1.42
+ipconfig getifaddr en0   # macOS: prints your local Wi-Fi IP, e.g. 192.168.1.42
 ```
 
-Then open `http://<your-ip>:8000/whatsapp-demo` on your phone. If it does not load, allow incoming connections on port `8000` in your firewall.
+Open `http://<YOUR_MAC_IP>:8000/whatsapp-demo` in Safari or Chrome on your phone (ensure macOS Firewall allows incoming connections on port `8000`).
 
-### Environment variables
+### Environment Variables (`.env.example`)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `URLHAUS_AUTH_KEY` | *(empty)* | Turns on URLhaus link checks |
-| `URLHAUS_TIMEOUT_SECONDS` | `5.0` | URLhaus request timeout |
-| `URLHAUS_CACHE_TTL_SECONDS` | `900` | How long URLhaus results are cached |
-| `URLHAUS_MAX_URLS` | `5` | Most links checked per message |
-| `GEMINI_API_KEY` | *(empty)* | Turns on optional Gemini explanations |
-| `LLM_MODEL` | `gemini-2.0-flash` | Gemini model name |
+| `URLHAUS_AUTH_KEY` | *(empty)* | Enables URLhaus malware-URL checks |
+| `URLHAUS_TIMEOUT_SECONDS` | `5.0` | HTTP timeout for URLhaus requests |
+| `URLHAUS_CACHE_TTL_SECONDS` | `900` | In-memory cache TTL (seconds) |
+| `URLHAUS_MAX_URLS` | `5` | Max extracted URLs checked per message |
+| `GEMINI_API_KEY` | *(empty)* | Enables optional Gemini plain-language summary |
+| `LLM_MODEL` | `gemini-2.0-flash` | Gemini model identifier |
 | `ALLOWED_ORIGINS` | `*` | CORS allow-list |
-| `RATE_LIMIT_PER_MINUTE` | `60` | Per-IP limit on API POST requests |
+| `RATE_LIMIT_PER_MINUTE` | `60` | Per-IP sliding-window limit on `POST /api/*` |
 
 ---
 
-## 11. API Reference
+## 12. API Reference
 
-| Method | Path | Description |
+| Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/api/analyze` | Analyse `{ "text", "channel", "sender" }`. Returns the verdict, confidence, headline, summary, scam type, stage, tactics, evidence phrases, safe action, things to avoid, a share message, the analysis mode, the ML signal, and `url_intelligence`. |
-| `GET` | `/healthz` | Service status, loaded models, and whether Gemini and URLhaus are configured |
-| `GET` | `/api/examples` | 8 curated scam and legitimate examples |
-| `POST` | `/api/whatsapp-link` | Builds a safe `https://wa.me/?text=...` link |
-| `GET` | `/api/eval` | Evaluation metrics and model metadata |
-| `GET` | `/`, `/whatsapp-demo`, `/install`, `/eval`, `/privacy` | Web pages |
-
-**Channels:** `whatsapp`, `sms`, `email`, `gmail`, `phone_call`, `website`, `social_media`, `other`
-
-**Example:**
+| `POST` | `/api/analyze` | Analyze `{ "text", "channel", "sender" }`. Returns `verdict`, `confidence`, `headline`, `summary`, `scam_type`, `stage`, `tactics`, `evidence_phrases`, `safe_action`, `do_not`, `check_with_someone_message`, `whatsapp_share_url`, `analysis_mode`, `ml_signal`, and `url_intelligence`. |
+| `GET` | `/healthz` | Service health, loaded models, `llm_configured`, `urlhaus_configured`, and `version`. |
+| `GET` | `/api/examples` | Returns 8 curated scam and legitimate examples. |
+| `POST` | `/api/whatsapp-link` | Builds a safe `https://wa.me/?text=...` link. |
+| `GET` | `/api/eval` | Returns `eval_report.json` and `model_metadata.json`. |
 
 ```bash
 curl -X POST http://localhost:8000/api/analyze \
@@ -431,81 +408,78 @@ curl -X POST http://localhost:8000/api/analyze \
 
 ---
 
-## 12. Project Structure
+## 13. Project Structure
 
 ```text
 pause-ml/
-├── app/                        # FastAPI backend + hybrid risk engine
-│   ├── main.py                 #   Routes, security middleware, page serving
-│   ├── analyzer.py             #   Verdict fusion (rules + ML + URLhaus + LLM)
-│   ├── rules.py                #   14-tactic manipulation rules engine
-│   ├── ml.py                   #   Model registry and routing
-│   ├── llm.py                  #   Optional Gemini explanation layer
-│   ├── url_extractor.py        #   Safe URL extraction (text + HTML hrefs)
-│   ├── services/urlhaus_service.py   # URLhaus client with TTL cache
-│   ├── security.py             #   Rate limiting + security headers
-│   └── schemas.py              #   Pydantic request/response models
-├── static/                     # Web app
-│   ├── index.html / app.js     #   Checker + rescue flow
-│   ├── whatsapp_demo.*         #   WhatsApp Integration Simulator
-│   ├── install.html            #   Chrome extension install guide
-│   └── downloads/              #   Packaged extension ZIP
-├── extension/                  # Chrome MV3 extension (Gmail + WhatsApp Web)
-├── android/                    # Kotlin + Jetpack Compose Share-to-PAUSE app
-├── scripts/                    # Data inspection, preparation, training, evaluation
-├── artifacts/                  # Trained model files + metrics
-├── data/                       # Processed splits + 42 handwritten test cases
-├── docs/                       # DATA_NOTES.md, EVAL.md
-├── tests/                      # pytest suite
-├── Dockerfile, DEPLOY.md
-└── requirements.txt
+├── app/                            # FastAPI backend + Hybrid Risk Engine
+│   ├── main.py                     #   Routes, static serving, /whatsapp-demo
+│   ├── analyzer.py                 #   Rules + ML + URLhaus + LLM fusion
+│   ├── rules.py                    #   14-tactic manipulation rules engine
+│   ├── ml.py                       #   ModelRegistry and modality routing
+│   ├── llm.py                      #   Optional Gemini explanation layer
+│   ├── url_extractor.py            #   Safe plain-text & HTML <a href> URL extractor
+│   ├── services/urlhaus_service.py #   URLhaus API client + TTL cache
+│   ├── security.py                 #   Rate limiter + CSP/security headers
+│   └── schemas.py                  #   Pydantic v2 request/response schemas
+├── static/                         # Web App + WhatsApp Simulator
+│   ├── index.html / app.js         #   Web checker, Gmail showcase & Rescue flow
+│   ├── whatsapp_demo.*             #   Interactive /whatsapp-demo simulator
+│   ├── install.html / install.js   #   7-step extension install page
+│   ├── eval.html / privacy.html    #   Evaluation & privacy pages
+│   └── downloads/                  #   Packaged pause-chrome-extension.zip
+├── extension/                      # Chrome Manifest V3 Extension (v1.2.0)
+│   ├── gmail.js / whatsapp.js      #   Gmail auto-check + WhatsApp Web click-to-check
+│   ├── extractors.js / render.js   #   DOM extractors + Shadow DOM UI cards
+│   ├── background.js / popup.*     #   Service worker + permission-safe popup/options
+│   └── tests/                      #   32 Node + jsdom automated UI/unit tests
+├── android/                        # Kotlin + Jetpack Compose Share-to-PAUSE app
+├── scripts/                        # inspect_datasets, prepare_data, train_model, evaluate, check_repo_clean
+├── artifacts/                      # Trained .joblib models + eval_report.json
+├── data/                           # Deduplicated splits + 42 handwritten cases
+├── docs/                           # DATA_NOTES.md, EVAL.md, screenshots/
+├── tests/                          # 33 pytest backend & integration tests
+├── Dockerfile · DEPLOY.md · requirements.txt
 ```
 
 ---
 
-## 13. Testing and Quality
+## 14. Testing & Verification
 
 ```bash
-pytest -v                                   # Backend: 33 tests
-cd extension && npm install && npm test     # Extension + simulator UI: 32 tests
-bash scripts/check_repo_clean.sh            # No datasets, secrets, or .pkl files in Git
+pytest -v                                   # 33 passed (backend, ML, URLhaus, 10 simulator scenarios)
+cd extension && npm install && npm test     # 32 passed (extension + WhatsApp simulator UI)
+bash scripts/check_repo_clean.sh            # Verifies zero raw datasets, .env secrets, or .pkl files tracked
 ```
 
-| Suite | Tests | Covers |
-|---|---:|---|
-| **Backend (`pytest`)** | **33** | Rules, ML loading and routing, verdict fusion, API validation, rate limiting, URLhaus parsing, caching, timeouts and secret safety, all 10 simulator scenarios against the real engine |
-| **Extension + Simulator (`node --test` + `jsdom`)** | **32** | Gmail extraction and auto-check, WhatsApp Web modes, the permission flow, XSS-safe rendering, simulator scenarios, custom messages, URLhaus states, offline and timeout handling, mobile view, Live Demo start / pause / stop |
-
-All tests run **fully offline**. External calls to URLhaus and Gemini are mocked, so test runs never send real traffic.
+All automated tests run **100% offline** with mocked external HTTP calls (URLhaus and Gemini) so CI and local runs never leak secrets or send live external requests.
 
 ---
 
-## 14. Privacy and Security by Design
+## 15. Privacy & Security by Design
 
-- 🔒 **No message logging.** Text is analysed in memory and discarded. It is never written to logs or a database.
-- 🏠 **Offline by default.** Without a Gemini key, message text never leaves your PAUSE server. With URLhaus on, only the **extracted links** are sent to URLhaus, never the message.
-- 🧾 **Rescue form stays in the browser.** The complaint summary generator never contacts the server.
-- 🛡️ **Hardened headers.** Strict Content-Security-Policy, `X-Frame-Options: DENY`, `nosniff`, `no-referrer`, and a locked-down Permissions-Policy.
-- 🚦 **Per-IP rate limiting** on every API POST request.
-- 🧼 **XSS-safe rendering everywhere.** Untrusted text is shown with `textContent`. Extension UI lives in an isolated Shadow DOM.
-- 🔑 **Secrets stay server-side.** `.env` is gitignored, and keys never reach browsers, extensions, or responses.
-- 🙋 **User in control.** WhatsApp Web checking is OFF by default, Gmail auto-check can be turned off, and extension host permissions are requested only for your own server.
-
----
-
-## 15. Honest Limitations
-
-- ML scores are **uncalibrated** and should not be read as probabilities. That is why the UI shows verdicts, not percentages.
-- New slang and regional scripts beyond English and Hinglish may be missed.
-- Synthetic conversation and call datasets produce excellent test scores that may not fully carry over to real calls.
-- URLhaus focuses on **malware-distribution** links, not every phishing page. A link not listed there can still be dangerous.
-- The **WhatsApp Simulator is a prototype**. It does not connect to real WhatsApp accounts.
-- The extension supports **Gmail Web and WhatsApp Web on desktop Chrome**, not the Gmail or WhatsApp mobile apps.
-- Live Chrome testing on real Gmail and WhatsApp accounts must be done by hand after loading the unpacked extension. Automated tests use realistic DOM fixtures.
+- 🔒 **Zero message logging:** Text is analysed in memory and discarded immediately.
+- 🏠 **Offline-capable core:** Without `GEMINI_API_KEY`, message text never leaves your PAUSE server. With URLhaus enabled, only **extracted URLs** are checked against URLhaus.
+- 🧾 **Browser-only Rescue form:** The 1930 complaint summary generator runs 100% locally in the browser.
+- 🛡️ **Hardened HTTP headers:** Strict `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Permissions-Policy`.
+- 🧼 **XSS-proof DOM rendering:** Untrusted text is inserted exclusively via `textContent`; extension overlays live inside isolated Shadow DOM roots.
+- 🔑 **Server-side secrets:** `.env` is gitignored; keys never appear in client code or API responses.
+- 🚦 **Per-IP rate limiting:** Sliding-window protection on all `POST /api/*` endpoints.
 
 ---
 
-## 16. Roadmap
+## 16. Honest Limitations
+
+- ML scores are **uncalibrated** and should not be read as probabilities (which is why UI cards show categorical verdicts instead of percentages).
+- Novel slang or non-English regional scripts beyond English and Hinglish may have lower coverage.
+- Synthetic conversation/call datasets yield high held-out metrics that do not automatically guarantee identical accuracy on noisy real-world calls.
+- URLhaus specializes in **malware-distribution** URLs, not every credential-phishing domain.
+- `/whatsapp-demo` is an **interactive prototype simulator**, not connected to real WhatsApp accounts.
+- The Chrome extension supports **desktop Gmail Web and WhatsApp Web** only (not mobile apps); live browser testing on real accounts must be run manually after loading unpacked.
+
+---
+
+## 17. Roadmap & Deployment
 
 ```mermaid
 flowchart LR
@@ -515,18 +489,11 @@ flowchart LR
     D --> E["Verdict + safe action<br/>sent back in chat"]
 ```
 
-- 🤝 **WhatsApp Business "forward-to-check" bot.** The simulator is the blueprint.
-- 🌏 **More Indian languages**: Hindi in Devanagari, Tamil, Telugu, Bengali, Marathi.
-- 🏪 **Chrome Web Store** publication.
-- 📞 **Live call transcript protection** for digital-arrest scams.
-- 📊 **Calibrated confidence scores**, so a meaningful percentage can be shown.
-- 🔗 **More threat-intel feeds** for phishing domains.
+- **WhatsApp Business Cloud API bot:** Turn the `/whatsapp-demo` experience into a real forward-to-check helpline.
+- **Regional Indian languages:** Devanagari Hindi, Tamil, Telugu, Bengali, Marathi.
+- **Chrome Web Store** publishing & **calibrated probability outputs**.
 
----
-
-## 17. Deployment
-
-PAUSE ships with a production-ready [`Dockerfile`](Dockerfile). See [`DEPLOY.md`](DEPLOY.md) for **Render**, **Google Cloud Run**, and Chrome extension production setup.
+PAUSE ships with a production [`Dockerfile`](Dockerfile). See [`DEPLOY.md`](DEPLOY.md) for **Render**, **Google Cloud Run**, and Chrome Extension production deployment steps.
 
 ---
 
@@ -534,6 +501,6 @@ PAUSE ships with a production-ready [`Dockerfile`](Dockerfile). See [`DEPLOY.md`
 
 **‖ PAUSE.** Because one calm moment can save a lifetime of savings.
 
-*Built for the Fraud Shield: Fighting AI-Powered Scams challenge.*
+*Built for the Fraud Shield — Fighting AI-Powered Scams challenge.*
 
 </div>

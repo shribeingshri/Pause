@@ -1027,9 +1027,29 @@
     display: none;
   }
 
+  .wa-chat-header {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .wa-chat-contact {
+    gap: 8px;
+    flex: 1;
+  }
+
   .wa-mobile-back-btn {
     display: inline-flex;
     align-items: center;
+    padding: 5px 8px;
+  }
+
+  .wa-scenario-badge {
+    display: none;
+  }
+
+  .wa-header-shield {
+    padding: 4px 8px;
+    font-size: 0.7rem;
   }
 
   .wa-msg-row {
