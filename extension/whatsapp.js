@@ -57,16 +57,6 @@
       });
     }
 
-    function openFullResult() {
-      if (sendMessage) {
-        try {
-          sendMessage({ type: "OPEN_FULL_RESULT" });
-        } catch {
-          // Ignore
-        }
-      }
-    }
-
     function openOptions() {
       if (sendMessage) {
         try {
@@ -172,16 +162,18 @@
         if (!resp || !resp.ok) {
           pauseUi.showErrorCard(
             doc,
-            (resp && resp.error) || "Could not reach PAUSE. Check the address in settings.",
-            { anchorRect, onOpenSettings: openOptions }
+            {
+              error: (resp && resp.error) || "Could not reach PAUSE. Check the address in settings.",
+              errorCode: resp && resp.errorCode,
+            },
+            { anchorRect, onFixAccess: openOptions }
           );
           return;
         }
 
         pauseUi.showResultCard(doc, resp.analysis, textToAnalyze, {
           anchorRect,
-          onOpenFullResult: openFullResult,
-          onOpenSettings: openOptions,
+          onFixAccess: openOptions,
         });
       } finally {
         isAnalyzing = false;
