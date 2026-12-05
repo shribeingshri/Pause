@@ -1,11 +1,14 @@
 /**
- * PAUSE — Gmail Web integration (https://mail.google.com/*).
+ * PAUSE — Buyhatke-style Gmail Web integration (https://mail.google.com/*).
  *
- * Privacy defaults:
- * - Never scans the Gmail inbox or message list.
- * - Injects "Check this email with PAUSE" ONLY when an individual email is open.
- * - Selected text always takes priority over automatic email extraction.
- * - Optional "Auto-check emails I open" is OFF by default in chrome.storage.sync.
+ * Behaviour:
+ * - Initialises automatically when Gmail loads and watches SPA navigation via MutationObserver.
+ * - Never scans the inbox list when on the inbox view or when protection is OFF.
+ * - When an individual email opens (and Auto-check is ON, default ON), extracts sender name,
+ *   sender email, subject, visible body, and link destinations, deduplicates by messageKey,
+ *   sends to background.js -> /api/analyze, and shows an unobtrusive Shadow DOM verdict card.
+ * - Switching to another email immediately cancels stale display and analyses the new email.
+ * - Includes an explicit ON/OFF toggle and clear disclosure right inside Gmail.
  */
 (function (root, factory) {
   const api = factory(
@@ -38,18 +41,31 @@
 
     if (!doc || !ext || !pauseUi) return null;
 
-    let gmailAutoCheck = false;
-    const checkedKeys = new Set(); // Stores only hashed messageKey, never raw email text
+    // Default ON for Buyhatke-style Gmail experience; user can toggle OFF anytime
+    let gmailAutoCheck = env.initialAutoCheck !== undefined ? Boolean(env.initialAutoCheck) : true;
+    const verdictCache = new Map(); // messageKey -> { status, analysis?, errorCode?, error?, analyzedText? }
     let debounceTimer = null;
-    let isAnalyzing = false;
+    let activeMessageKey = null;
+    let requestCounter = 0;
 
     async function loadAutoCheckSetting() {
       if (!syncStorage || typeof syncStorage.get !== "function") return;
       try {
-        const res = await syncStorage.get({ gmailAutoCheck: false });
+        const res = await syncStorage.get({ gmailAutoCheck: true });
         gmailAutoCheck = Boolean(res.gmailAutoCheck);
       } catch {
-        gmailAutoCheck = false;
+        gmailAutoCheck = true;
+      }
+    }
+
+    async function persistAutoCheck(val) {
+      gmailAutoCheck = Boolean(val);
+      if (syncStorage && typeof syncStorage.set === "function") {
+        try {
+          await syncStorage.set({ gmailAutoCheck });
+        } catch {
+          // Ignore storage error
+        }
       }
     }
 
@@ -93,49 +109,67 @@
       }
     }
 
-    function getAnchorRectForGmail(docRef) {
-      const subjectEl = docRef.querySelector(
-        '[role="main"] h2.hP, [role="main"] h2[data-legacy-thread-id], [role="main"] [data-thread-perm-id] h2'
-      );
-      if (subjectEl && typeof subjectEl.getBoundingClientRect === "function") {
-        const rect = subjectEl.getBoundingClientRect();
-        if (rect && rect.width > 0 && rect.height > 0) {
-          return rect;
-        }
-      }
-      return null;
+    function renderDock(state) {
+      pauseUi.showGmailOverlay(doc, state, {
+        onToggleAutoCheck: async () => {
+          await persistAutoCheck(!gmailAutoCheck);
+          if (!gmailAutoCheck) {
+            pauseUi.closeResultCard(doc);
+          }
+          await syncGmailState();
+        },
+        onManualCheck: () => runCheck("manual"),
+        onShowDetails: () => {
+          const cached = activeMessageKey ? verdictCache.get(activeMessageKey) : null;
+          if (cached && cached.status === "result") {
+            pauseUi.showResultCard(doc, cached.analysis, cached.analyzedText, {
+              onFixAccess: openOptions,
+            });
+          } else {
+            runCheck("manual");
+          }
+        },
+        onFixAccess: openOptions,
+      });
     }
 
-    async function runCheck(triggerSource) {
-      if (isAnalyzing) return;
-      const selected = ext.getSelectedText(win);
+    async function runCheck(triggerSource, preExtracted) {
+      const selected = triggerSource === "manual" ? ext.getSelectedText(win) : "";
+      let extracted = preExtracted || null;
       let textToAnalyze = "";
       let sender = null;
+      let msgKey = activeMessageKey;
 
-      if (selected && triggerSource !== "auto") {
-        // Selection always takes priority over automatic extraction
+      if (selected && triggerSource === "manual") {
         textToAnalyze = selected;
       } else {
-        const extracted = ext.extractGmail(doc);
+        if (!extracted) extracted = ext.extractGmail(doc);
         if (!extracted || !extracted.text) {
           if (triggerSource === "manual") {
             pauseUi.showErrorCard(
               doc,
               "I couldn't read this message. Select the text and right-click, then choose Check with PAUSE.",
-              { onOpenSettings: openOptions }
+              { onFixAccess: openOptions }
             );
           }
           return;
         }
         textToAnalyze = extracted.text;
         sender = extracted.sender || null;
-        if (extracted.messageKey) {
-          checkedKeys.add(extracted.messageKey);
-        }
+        msgKey = extracted.messageKey;
       }
 
-      isAnalyzing = true;
-      pauseUi.showCheckingCard(doc);
+      if (msgKey) {
+        activeMessageKey = msgKey;
+        verdictCache.set(msgKey, { status: "loading" });
+      }
+
+      const reqSeq = ++requestCounter;
+      renderDock({
+        emailOpen: true,
+        autoCheck: gmailAutoCheck,
+        phase: "loading",
+      });
 
       const message = {
         type: "ANALYZE",
@@ -146,75 +180,91 @@
         message.sender = sender;
       }
 
-      try {
-        const resp = await sendAnalyzeRequest(message);
-        if (!resp || !resp.ok) {
-          pauseUi.showErrorCard(
-            doc,
-            {
-              error: (resp && resp.error) || "PAUSE background service did not reply. Refresh Gmail or check Options.",
-              errorCode: resp && resp.errorCode,
-            },
-            { onFixAccess: openOptions }
-          );
-          return;
-        }
-        pauseUi.showResultCard(doc, resp.analysis, textToAnalyze, {
-          onFixAccess: openOptions,
-        });
-      } finally {
-        isAnalyzing = false;
-      }
-    }
+      const resp = await sendAnalyzeRequest(message);
 
-    function positionButton(btn) {
-      const rect = getAnchorRectForGmail(doc);
-      if (rect && win && rect.top >= 0 && rect.top < (win.innerHeight || 800) - 60) {
-        btn.className = "pause-trigger";
-        btn.style.position = "fixed";
-        const top = Math.max(8, Math.round(rect.top));
-        const left = Math.min(
-          Math.max(12, Math.round(rect.right + 12)),
-          Math.max(12, (win.innerWidth || 1024) - 245)
-        );
-        btn.style.top = `${top}px`;
-        btn.style.left = `${left}px`;
-        btn.style.right = "auto";
-        btn.style.bottom = "auto";
-      } else {
-        btn.className = "pause-trigger pause-trigger-floating";
-        btn.style.position = "fixed";
-        btn.style.top = "auto";
-        btn.style.left = "auto";
-        btn.style.right = "18px";
-        btn.style.bottom = "18px";
-      }
-    }
-
-    function syncInjectedButton() {
-      const extracted = ext.extractGmail(doc);
-      const { rootContainer } = pauseUi.ensureShadowHost(doc);
-      let btn = rootContainer.querySelector(`#${BUTTON_ID}`);
-
-      if (!extracted) {
-        if (btn) btn.remove();
+      // Discard stale response if user already navigated to another email
+      if (reqSeq !== requestCounter || (msgKey && activeMessageKey !== msgKey)) {
         return;
       }
 
-      if (!btn) {
-        btn = doc.createElement("button");
-        btn.type = "button";
-        btn.id = BUTTON_ID;
-        btn.setAttribute("aria-label", "Check this email with PAUSE");
-        btn.textContent = "Check this email with PAUSE";
-        btn.addEventListener("click", () => runCheck("manual"));
-        rootContainer.appendChild(btn);
+      if (!resp || !resp.ok) {
+        const errObj = {
+          status: "error",
+          errorCode: (resp && resp.errorCode) || "server_unreachable",
+          error: (resp && resp.error) || "PAUSE background service did not reply. Refresh Gmail or check Options.",
+        };
+        if (msgKey) verdictCache.set(msgKey, errObj);
+        renderDock(
+          Object.assign(
+            {
+              emailOpen: true,
+              autoCheck: gmailAutoCheck,
+              phase: "error",
+            },
+            errObj
+          )
+        );
+        return;
       }
-      positionButton(btn);
 
-      if (gmailAutoCheck && extracted.messageKey && !checkedKeys.has(extracted.messageKey)) {
-        checkedKeys.add(extracted.messageKey);
-        runCheck("auto");
+      const okObj = {
+        status: "result",
+        analysis: resp.analysis,
+        analyzedText: textToAnalyze,
+      };
+      if (msgKey) verdictCache.set(msgKey, okObj);
+      renderDock({
+        emailOpen: true,
+        autoCheck: gmailAutoCheck,
+        phase: "result",
+        analysis: resp.analysis,
+        analyzedText: textToAnalyze,
+      });
+    }
+
+    async function syncGmailState() {
+      const extracted = ext.extractGmail(doc);
+      if (!extracted) {
+        activeMessageKey = null;
+        pauseUi.closeResultCard(doc);
+        renderDock({ emailOpen: false, autoCheck: gmailAutoCheck });
+        return;
+      }
+
+      const isNewEmail = extracted.messageKey !== activeMessageKey;
+      activeMessageKey = extracted.messageKey;
+      if (isNewEmail) {
+        pauseUi.closeResultCard(doc);
+      }
+
+      const cached = verdictCache.get(extracted.messageKey);
+      if (cached) {
+        if (cached.status === "loading") {
+          renderDock({ emailOpen: true, autoCheck: gmailAutoCheck, phase: "loading" });
+        } else if (cached.status === "result") {
+          renderDock({
+            emailOpen: true,
+            autoCheck: gmailAutoCheck,
+            phase: "result",
+            analysis: cached.analysis,
+            analyzedText: cached.analyzedText,
+          });
+        } else if (cached.status === "error") {
+          renderDock({
+            emailOpen: true,
+            autoCheck: gmailAutoCheck,
+            phase: "error",
+            errorCode: cached.errorCode,
+            error: cached.error,
+          });
+        }
+        return;
+      }
+
+      if (gmailAutoCheck) {
+        await runCheck("auto", extracted);
+      } else {
+        renderDock({ emailOpen: true, autoCheck: false, phase: "idle" });
       }
     }
 
@@ -222,12 +272,15 @@
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
         debounceTimer = null;
-        syncInjectedButton();
+        syncGmailState();
       }, 250);
     }
 
     let observer = null;
-    const ObserverCtor = env.MutationObserver || (win && win.MutationObserver) || (typeof MutationObserver !== "undefined" ? MutationObserver : null);
+    const ObserverCtor =
+      env.MutationObserver ||
+      (win && win.MutationObserver) ||
+      (typeof MutationObserver !== "undefined" ? MutationObserver : null);
     if (ObserverCtor && doc.body) {
       observer = new ObserverCtor((mutations) => {
         for (let i = 0; i < mutations.length; i += 1) {
@@ -243,34 +296,36 @@
       chrome.storage.onChanged.addListener((changes, areaName) => {
         if (areaName === "sync" && changes.gmailAutoCheck) {
           gmailAutoCheck = Boolean(changes.gmailAutoCheck.newValue);
+          syncGmailState();
         }
       });
     }
 
-    const onHashOrUnload = () => scheduleSync();
+    const onNav = () => scheduleSync();
     const cleanup = () => {
       if (observer) observer.disconnect();
       if (debounceTimer) clearTimeout(debounceTimer);
       if (win && win.removeEventListener) {
-        win.removeEventListener("hashchange", onHashOrUnload);
-        win.removeEventListener("resize", onHashOrUnload);
+        win.removeEventListener("hashchange", onNav);
         win.removeEventListener("unload", cleanup);
       }
     };
 
     if (win && win.addEventListener) {
-      win.addEventListener("hashchange", onHashOrUnload);
-      win.addEventListener("resize", onHashOrUnload);
+      win.addEventListener("hashchange", onNav);
       win.addEventListener("unload", cleanup);
     }
 
-    loadAutoCheckSetting().then(syncInjectedButton);
+    const readyPromise = loadAutoCheckSetting().then(syncGmailState);
 
     return {
-      syncInjectedButton,
+      readyPromise,
+      syncInjectedButton: syncGmailState,
+      syncGmailState,
       runCheck,
       cleanup,
-      getCheckedKeysCount: () => checkedKeys.size,
+      getCheckedKeysCount: () => verdictCache.size,
+      isAutoCheckOn: () => gmailAutoCheck,
       setAutoCheckForTest: (val) => {
         gmailAutoCheck = Boolean(val);
       },

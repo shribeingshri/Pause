@@ -29,13 +29,18 @@ Before loading the extension, start your PAUSE FastAPI backend locally (`uvicorn
   - `Pause server is not running at <url>. Start it or change the address in Options.`
   - `Invalid API address.`
 
-## 6. How Gmail Integration Works
+## 6. How Gmail Integration Works (Buyhatke-Style Automatic Overlay)
 - Works on **Gmail Web** (`https://mail.google.com/*`) only. Does not support the Gmail mobile app.
-- PAUSE does **not** scan your Gmail inbox or message list.
-- When you open an individual email, a **Check this email with PAUSE** button appears near the subject line (or at the bottom-right corner).
-- If you highlight text before clicking the button, **selected text takes priority** and only your selection is checked.
-- Otherwise, PAUSE extracts only the subject, sender email address, and visible body of the currently open email (ignoring attachments and older collapsed/quoted messages).
-- Optional setting **Auto-check emails I open (Gmail only)** is **OFF by default** in Settings.
+- When you open Gmail, PAUSE initializes automatically and watches single-page email navigation via `MutationObserver`.
+- When you open an individual email (with **Auto-check: ON**, which is enabled by default and toggleable ON/OFF right inside Gmail or Settings), PAUSE automatically extracts:
+  - Sender display name and email address
+  - Subject
+  - Complete visible message body (ignoring quoted thread replies and attachments)
+  - Hyperlink destinations (`a[href]` URLs inside the open email)
+- PAUSE deduplicates by hashed `messageKey` (so DOM updates do not repeat API calls) and injects a compact contextual verdict badge/card in the bottom-right corner inside Shadow DOM—without requiring copying, pasting, or clicking a button.
+- Opening another email automatically analyses the new email and updates the verdict.
+- Click **Details** on the Gmail card for full tactics, exact quotes, **Show more**, and the **I already paid or shared something** checklist.
+- When **Auto-check: OFF** is selected, PAUSE does not automatically read or send emails or scan your inbox; you can still click **Check this email with PAUSE** manually.
 
 ## 7. How WhatsApp Web Integration Works
 - Works on **WhatsApp Web** (`https://web.whatsapp.com/*`) only. Does not support the native WhatsApp mobile app.

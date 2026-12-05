@@ -66,7 +66,7 @@ test("showResultCard renders untrusted XSS strings safely inside Shadow DOM via 
   assert.equal(host.shadowRoot.querySelector(".pause-card"), null);
 });
 
-test("Gmail controller injects button only on open email and prioritizes selected text", async () => {
+test("Gmail controller initializes, auto-analyses opened emails with deduplication, updates on navigation, and respects OFF toggle", async () => {
   const dom = new JSDOM(`
     <div role="main">
       <div role="grid"><div role="row">Inbox item</div></div>
@@ -74,50 +74,136 @@ test("Gmail controller injects button only on open email and prioritizes selecte
   `);
   const doc = dom.window.document;
   const sentMessages = [];
+  let persistedAutoCheck = true;
+
   const ctrl = gmail.initGmailController({
     document: doc,
     window: dom.window,
     extractors: ext,
     ui,
+    syncStorage: {
+      get: async () => ({ gmailAutoCheck: true }),
+      set: async (obj) => {
+        if ("gmailAutoCheck" in obj) persistedAutoCheck = obj.gmailAutoCheck;
+      },
+    },
     sendMessage: async (msg) => {
       sentMessages.push(msg);
+      const isScam = msg.text.includes("hdfc-kyc-update.xyz");
       return {
         ok: true,
         analysis: {
-          verdict: "be_careful",
-          headline: "Be careful",
-          tactics: [],
-          safe_action: { headline: "Verify first", steps: ["Verify using your bank app."] },
+          verdict: isScam ? "likely_scam" : "looks_ok",
+          headline: isScam ? "This email may be a scam." : "No obvious scam signs found.",
+          tactics: isScam
+            ? [{ id: "link_or_download", label: "Suspicious link", matched_phrase: "http://hdfc-kyc-update.xyz" }]
+            : [],
+          safe_action: {
+            headline: isScam ? "Do not click" : "Stay alert",
+            steps: [isScam ? "Do not click unknown links." : "Never share OTPs."],
+          },
         },
       };
     },
   });
 
-  // In inbox list: button must NOT appear
-  ctrl.syncInjectedButton();
+  await ctrl.readyPromise;
   const host = doc.getElementById(ui.HOST_ID);
-  assert.equal(host.shadowRoot.querySelector(`#${gmail.BUTTON_ID}`), null);
+  const dock = host.shadowRoot.getElementById(ui.GMAIL_DOCK_ID);
+  assert.ok(dock);
+  // Inbox view -> no automatic email analysis
+  assert.equal(sentMessages.length, 0);
+  assert.match(dock.textContent, /Auto-check: ON/);
 
-  // Open an email
+  // 1. Open Email 1 (scam with disguised hyperlink) -> automatically analyses without clicking a button
   doc.querySelector('[role="main"]').innerHTML = `
-    <h2 class="hP">Account Alert</h2>
-    <div data-message-id="m1">
-      <span email="alert@bank-fake.xyz">Alert</span>
-      <div class="a3s">Full email body text with more details.</div>
+    <h2 class="hP">KYC Suspended</h2>
+    <div data-message-id="msg-101">
+      <span class="gD" email="support@fake-bank.xyz" name="Bank Alert">Bank Alert</span>
+      <div class="a3s">Verify now: <a href="http://hdfc-kyc-update.xyz">Update KYC</a></div>
     </div>
   `;
-  ctrl.syncInjectedButton();
-  const btn = host.shadowRoot.querySelector(`#${gmail.BUTTON_ID}`);
-  assert.ok(btn);
+  await ctrl.syncGmailState();
+  assert.equal(sentMessages.length, 1);
+  assert.equal(sentMessages[0].sender, "support@fake-bank.xyz");
+  assert.match(sentMessages[0].text, /http:\/\/hdfc-kyc-update\.xyz/);
+  assert.match(dock.textContent, /HIGH RISK/);
 
-  // Mock active text selection -> selection MUST take priority over full email extraction
+  // 2. Repeated DOM sync on Email 1 -> deduplicated, NO second API call
+  await ctrl.syncGmailState();
+  assert.equal(sentMessages.length, 1);
+
+  // Click Details -> opens full PauseUI result card
+  host.shadowRoot.getElementById("pause-gmail-details-btn").click();
+  assert.ok(host.shadowRoot.querySelector(".pause-card"));
+  assert.match(host.shadowRoot.querySelector(".pause-card").textContent, /Show more/);
+
+  // 3. Navigate to Email 2 -> automatically analyses Email 2 and updates overlay
+  doc.querySelector('[role="main"]').innerHTML = `
+    <h2 class="hP">Weekly Team Sync</h2>
+    <div data-message-id="msg-202">
+      <span class="gD" email="colleague@company.com" name="Priya">Priya</span>
+      <div class="a3s">See you at 4 PM for our project standup.</div>
+    </div>
+  `;
+  await ctrl.syncGmailState();
+  assert.equal(sentMessages.length, 2);
+  assert.match(dock.textContent, /LOOKS OK/);
+
+  // 4. Toggle Auto-check OFF inside Gmail -> opening Email 3 does NOT auto-send
+  host.shadowRoot.getElementById("pause-gmail-toggle-btn").click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(persistedAutoCheck, false);
+  assert.equal(ctrl.isAutoCheckOn(), false);
+
+  doc.querySelector('[role="main"]').innerHTML = `
+    <h2 class="hP">Email 3</h2>
+    <div data-message-id="msg-303">
+      <span email="sender@example.com">Sender</span>
+      <div class="a3s">Unchecked email while protection is OFF.</div>
+    </div>
+  `;
+  await ctrl.syncGmailState();
+  assert.equal(sentMessages.length, 2);
+  assert.match(dock.textContent, /Auto-check is OFF/);
+
+  // Manual check with active text selection -> selection takes priority
   dom.window.getSelection = () => ({ toString: () => "Selected suspicious phrase only" });
   await ctrl.runCheck("manual");
+  assert.equal(sentMessages.length, 3);
+  assert.equal(sentMessages[2].text, "Selected suspicious phrase only");
+  assert.equal(sentMessages[2].sender, undefined);
+  ctrl.cleanup();
+});
 
-  assert.equal(sentMessages.length, 1);
-  assert.equal(sentMessages[0].channel, "gmail");
-  assert.equal(sentMessages[0].text, "Selected suspicious phrase only");
-  assert.equal(sentMessages[0].sender, undefined);
+test("Gmail controller never marks an email safe when backend fails", async () => {
+  const dom = new JSDOM(`
+    <div role="main">
+      <h2 class="hP">Urgent Notice</h2>
+      <div data-message-id="msg-err">
+        <span email="unknown@example.com">Unknown</span>
+        <div class="a3s">Please reply urgently.</div>
+      </div>
+    </div>
+  `);
+  const doc = dom.window.document;
+  const ctrl = gmail.initGmailController({
+    document: doc,
+    window: dom.window,
+    extractors: ext,
+    ui,
+    syncStorage: { get: async () => ({ gmailAutoCheck: true }) },
+    sendMessage: async () => ({
+      ok: false,
+      errorCode: "server_unreachable",
+      error: "Pause server is not running at http://localhost:8000.",
+    }),
+  });
+
+  await ctrl.readyPromise;
+  const dock = doc.getElementById(ui.HOST_ID).shadowRoot.getElementById(ui.GMAIL_DOCK_ID);
+  assert.match(dock.textContent, /COULD NOT CHECK/);
+  assert.doesNotMatch(dock.textContent, /LOOKS OK/);
   ctrl.cleanup();
 });
 

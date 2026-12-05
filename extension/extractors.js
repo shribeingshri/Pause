@@ -226,7 +226,7 @@
 
   function extractGmailSender(pane, doc) {
     const searchRoot = pane || doc.querySelector('[role="main"]') || doc.body;
-    if (!searchRoot) return null;
+    if (!searchRoot) return { email: null, name: null };
 
     const senderSelectors = [
       '[email]',
@@ -235,6 +235,9 @@
       '.gD',
       '[data-testid="sender-email"]',
     ];
+
+    let foundEmail = null;
+    let foundName = null;
 
     for (let i = 0; i < senderSelectors.length; i += 1) {
       const nodes = searchRoot.querySelectorAll(senderSelectors[i]);
@@ -249,10 +252,86 @@
           (el.getAttribute("href") || "").replace(/^mailto:/i, "") ||
           el.textContent;
         const email = extractEmailAddress(attrVal);
-        if (email) return email;
+        if (email) {
+          foundEmail = email;
+          const rawName = sanitizeText(el.getAttribute("name") || el.textContent || "");
+          if (rawName && rawName.toLowerCase() !== email && !rawName.includes("@")) {
+            foundName = truncateText(rawName, 100);
+          }
+          return { email: foundEmail, name: foundName };
+        }
       }
     }
-    return null;
+    return { email: foundEmail, name: foundName };
+  }
+
+  function findGmailBodyElement(pane, doc) {
+    const main = doc.querySelector('[role="main"]') || doc.body;
+    const searchRoot = pane || main;
+    if (!searchRoot) return null;
+
+    const bodySelectors = [
+      '[data-message-body]',
+      '[role="region"][aria-label*="message" i]',
+      'div.a3s.aiL',
+      'div.a3s',
+      'div.ii.gt',
+      '[data-testid="email-body"]',
+    ];
+    return findFirstVisible(searchRoot, bodySelectors);
+  }
+
+  function extractGmailLinks(bodyEl, pane) {
+    const searchRoot = bodyEl || pane;
+    if (!searchRoot || typeof searchRoot.querySelectorAll !== "function") return [];
+
+    const skipSelector = [
+      ".gmail_quote",
+      "blockquote",
+      ".aZo",
+      ".aQH",
+      "[data-attachment-id]",
+      '[aria-label*="Attachment" i]',
+      `#${PAUSE_HOST_ID}`,
+    ].join(", ");
+
+    const anchors = searchRoot.querySelectorAll("a[href]");
+    const links = [];
+    const seen = new Set();
+
+    for (let i = 0; i < anchors.length && links.length < 15; i += 1) {
+      const a = anchors[i];
+      if (!isElementVisible(a)) continue;
+      if (a.closest(skipSelector)) continue;
+      let ancestorHidden = false;
+      let cur = a.parentElement;
+      while (cur && cur !== searchRoot) {
+        if (!isElementVisible(cur)) {
+          ancestorHidden = true;
+          break;
+        }
+        cur = cur.parentElement;
+      }
+      if (ancestorHidden) continue;
+      const rawHref = (a.getAttribute("href") || "").trim();
+      if (!rawHref) continue;
+      let parsed;
+      try {
+        parsed = new URL(rawHref);
+      } catch {
+        continue;
+      }
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") continue;
+      // Strip userinfo if somehow embedded
+      parsed.username = "";
+      parsed.password = "";
+      const cleanUrl = parsed.toString();
+      if (!seen.has(cleanUrl)) {
+        seen.add(cleanUrl);
+        links.push(cleanUrl);
+      }
+    }
+    return links;
   }
 
   function extractGmailBody(pane, doc) {
@@ -322,27 +401,45 @@
         return null;
       }
 
+      const bodyEl = findGmailBodyElement(pane, doc);
       const body = extractGmailBody(pane, doc);
       if (!body && !subject) return null;
       // Require either a clear body or an open pane with subject (avoid inbox/settings titles)
       if (!body && !pane) return null;
 
-      const sender = extractGmailSender(pane, doc);
+      const senderInfo = extractGmailSender(pane, doc);
+      const sender = senderInfo.email || null;
+      const senderName = senderInfo.name || null;
+      const links = extractGmailLinks(bodyEl, pane);
+
       const parts = [];
+      if (senderName && sender) {
+        parts.push(`From: ${senderName} <${sender}>`);
+      } else if (senderName) {
+        parts.push(`From: ${senderName}`);
+      } else if (sender) {
+        parts.push(`From: ${sender}`);
+      }
       if (subject) parts.push(`Subject: ${subject}`);
       if (body) parts.push(body);
+      if (links.length > 0) {
+        parts.push(`Links: ${links.join(" ")}`);
+      }
+
       const combined = truncateText(parts.join("\n\n"), DEFAULT_MAX_LENGTH);
       if (!combined) return null;
 
       const msgIdAttr = pane ? (pane.getAttribute("data-message-id") || pane.getAttribute("data-legacy-message-id") || "") : "";
       const messageKey = msgIdAttr
         ? `id:${hashString(msgIdAttr)}`
-        : `fp:${hashString(`${subject}|${sender || ""}|${combined.length}|${combined.slice(0, 32)}`)}`;
+        : `fp:${hashString(`${subject}|${sender || ""}|${links.length}|${combined.length}|${combined.slice(0, 32)}`)}`;
 
       return {
         subject: truncateText(subject, 300),
-        sender: sender || null,
+        sender,
+        senderName,
         body: truncateText(body, DEFAULT_MAX_LENGTH),
+        links,
         text: combined,
         messageKey,
       };

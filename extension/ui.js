@@ -18,6 +18,7 @@
   "use strict";
 
   const HOST_ID = "pause-extension-shadow-host";
+  const GMAIL_DOCK_ID = "pause-gmail-dock";
 
   function getRenderer() {
     return pauseRender || globalThis.PauseRender;
@@ -78,6 +79,7 @@
         color: #0f1d3a;
         font-size: 13px;
         font-weight: 900;
+        flex-shrink: 0;
       }
       .pause-close {
         min-width: 44px;
@@ -126,24 +128,72 @@
         color: #ffffff;
         border-color: #16a34a;
       }
-      .pause-trigger {
-        min-height: 44px;
-        padding: 8px 14px;
-        border-radius: 10px;
-        border: 2px solid #0f1d3a;
-        background: #0f1d3a;
-        color: #ffffff;
-        font-family: inherit;
-        font-size: 13.5px;
-        font-weight: 700;
-        cursor: pointer;
-        box-shadow: 0 4px 12px rgba(15, 29, 58, 0.16);
-      }
-      .pause-trigger-floating {
+      .pause-gmail-dock {
         position: fixed;
         right: 18px;
         bottom: 18px;
         z-index: 2147483645;
+        width: 316px;
+        max-width: calc(100vw - 24px);
+        background: #ffffff;
+        border: 2px solid #0f1d3a;
+        border-radius: 14px;
+        box-shadow: 0 10px 28px rgba(15, 29, 58, 0.2);
+        overflow: hidden;
+      }
+      .pause-gmail-dock-compact {
+        width: auto;
+        border-radius: 999px;
+      }
+      .pause-dock-top {
+        background: #0f1d3a;
+        color: #ffffff;
+        padding: 8px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .pause-dock-toggle {
+        min-height: 40px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(255, 255, 255, 0.45);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .pause-dock-toggle-on {
+        background: #15803d;
+        color: #ffffff;
+        border-color: #86efac;
+      }
+      .pause-dock-toggle-off {
+        background: #334155;
+        color: #f8fafc;
+        border-color: #94a3b8;
+      }
+      .pause-dock-body {
+        padding: 10px 12px;
+      }
+      .pause-dock-status {
+        border-radius: 8px;
+        border-left: 4px solid;
+        padding: 8px 10px;
+        margin-bottom: 8px;
+      }
+      .pause-dock-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .pause-dock-disclosure {
+        margin: 8px 0 0;
+        font-size: 11.5px;
+        color: #475569;
+        line-height: 1.35;
       }
       button:focus-visible,
       a:focus-visible {
@@ -331,13 +381,236 @@
     if (card) card.remove();
   }
 
+  /**
+   * Render Buyhatke-style contextual Gmail overlay badge/card inside Shadow DOM.
+   * Zero innerHTML; all text via textContent.
+   */
+  function showGmailOverlay(doc, state, handlers) {
+    const targetDoc = doc || document;
+    const h = handlers || {};
+    const st = state || {};
+    const renderer = getRenderer();
+    const { rootContainer } = ensureShadowHost(targetDoc);
+
+    let dock = rootContainer.querySelector(`#${GMAIL_DOCK_ID}`);
+    if (!dock) {
+      dock = targetDoc.createElement("aside");
+      dock.id = GMAIL_DOCK_ID;
+      dock.setAttribute("aria-label", "PAUSE Gmail protection");
+      dock.setAttribute("aria-live", "polite");
+      rootContainer.appendChild(dock);
+    }
+    dock.textContent = "";
+
+    // Compact pill in inbox view (never scans inbox)
+    if (!st.emailOpen) {
+      dock.className = "pause-gmail-dock pause-gmail-dock-compact";
+      const top = targetDoc.createElement("div");
+      top.className = "pause-dock-top";
+
+      const brand = targetDoc.createElement("div");
+      brand.className = "pause-brand";
+      const mark = targetDoc.createElement("span");
+      mark.className = "pause-mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "||";
+      const lbl = targetDoc.createElement("span");
+      lbl.textContent = "PAUSE";
+      brand.appendChild(mark);
+      brand.appendChild(lbl);
+
+      const toggleBtn = targetDoc.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.id = "pause-gmail-toggle-btn";
+      toggleBtn.className = `pause-dock-toggle ${st.autoCheck ? "pause-dock-toggle-on" : "pause-dock-toggle-off"}`;
+      toggleBtn.setAttribute("aria-pressed", st.autoCheck ? "true" : "false");
+      toggleBtn.textContent = st.autoCheck ? "Auto-check: ON" : "Auto-check: OFF";
+      toggleBtn.addEventListener("click", () => {
+        if (typeof h.onToggleAutoCheck === "function") h.onToggleAutoCheck();
+      });
+
+      top.appendChild(brand);
+      top.appendChild(toggleBtn);
+      dock.appendChild(top);
+      return dock;
+    }
+
+    // Expanded contextual card when an email is open
+    dock.className = "pause-gmail-dock";
+    const top = targetDoc.createElement("div");
+    top.className = "pause-dock-top";
+
+    const brand = targetDoc.createElement("div");
+    brand.className = "pause-brand";
+    const mark = targetDoc.createElement("span");
+    mark.className = "pause-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "||";
+    const lbl = targetDoc.createElement("span");
+    lbl.textContent = "PAUSE";
+    brand.appendChild(mark);
+    brand.appendChild(lbl);
+
+    const toggleBtn = targetDoc.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.id = "pause-gmail-toggle-btn";
+    toggleBtn.className = `pause-dock-toggle ${st.autoCheck ? "pause-dock-toggle-on" : "pause-dock-toggle-off"}`;
+    toggleBtn.setAttribute("aria-pressed", st.autoCheck ? "true" : "false");
+    toggleBtn.textContent = st.autoCheck ? "Auto-check: ON" : "Auto-check: OFF";
+    toggleBtn.addEventListener("click", () => {
+      if (typeof h.onToggleAutoCheck === "function") h.onToggleAutoCheck();
+    });
+
+    top.appendChild(brand);
+    top.appendChild(toggleBtn);
+    dock.appendChild(top);
+
+    const body = targetDoc.createElement("div");
+    body.className = "pause-dock-body";
+
+    const statusBox = targetDoc.createElement("div");
+    const actionsRow = targetDoc.createElement("div");
+    actionsRow.className = "pause-dock-actions";
+
+    if (st.phase === "loading") {
+      statusBox.className = "pause-dock-status verdict-unsure";
+      const head = targetDoc.createElement("p");
+      head.className = "pause-headline";
+      head.textContent = "Checking this email...";
+      const sub = targetDoc.createElement("p");
+      sub.className = "pause-muted";
+      sub.textContent = "Reading sender, subject, text, and links.";
+      statusBox.appendChild(head);
+      statusBox.appendChild(sub);
+    } else if (st.phase === "result" && st.analysis && renderer) {
+      const adapted = renderer.adaptBackendResponse(st.analysis, st.analyzedText || "");
+      statusBox.className = `pause-dock-status ${adapted.className}`;
+
+      const row = targetDoc.createElement("div");
+      row.className = "pause-verdict-row";
+      const iconEl = targetDoc.createElement("span");
+      iconEl.className = "pause-icon";
+      iconEl.setAttribute("aria-hidden", "true");
+      iconEl.textContent = adapted.icon;
+      const badgeEl = targetDoc.createElement("span");
+      badgeEl.textContent = adapted.badge;
+      row.appendChild(iconEl);
+      row.appendChild(badgeEl);
+
+      const head = targetDoc.createElement("p");
+      head.className = "pause-headline";
+      head.textContent = adapted.headline;
+
+      statusBox.appendChild(row);
+      statusBox.appendChild(head);
+
+      if (adapted.tactics.length > 0 && adapted.tactics[0].quote) {
+        const q = targetDoc.createElement("span");
+        q.className = "pause-quote";
+        q.textContent = `"${adapted.tactics[0].quote}"`;
+        statusBox.appendChild(q);
+      }
+
+      const detailsBtn = targetDoc.createElement("button");
+      detailsBtn.type = "button";
+      detailsBtn.id = "pause-gmail-details-btn";
+      detailsBtn.className = "pause-btn pause-btn-primary";
+      detailsBtn.textContent = "Details";
+      detailsBtn.addEventListener("click", () => {
+        if (typeof h.onShowDetails === "function") h.onShowDetails();
+      });
+      actionsRow.appendChild(detailsBtn);
+
+      const recheckBtn = targetDoc.createElement("button");
+      recheckBtn.type = "button";
+      recheckBtn.id = "pause-gmail-check-btn";
+      recheckBtn.className = "pause-btn pause-btn-secondary";
+      recheckBtn.textContent = "Recheck";
+      recheckBtn.addEventListener("click", () => {
+        if (typeof h.onManualCheck === "function") h.onManualCheck();
+      });
+      actionsRow.appendChild(recheckBtn);
+    } else if (st.phase === "error") {
+      statusBox.className = "pause-dock-status verdict-unsure";
+      const row = targetDoc.createElement("div");
+      row.className = "pause-verdict-row";
+      const iconEl = targetDoc.createElement("span");
+      iconEl.className = "pause-icon";
+      iconEl.setAttribute("aria-hidden", "true");
+      iconEl.textContent = "?";
+      const badgeEl = targetDoc.createElement("span");
+      badgeEl.textContent = st.errorCode === "permission_required" ? "NEEDS PERMISSION" : "COULD NOT CHECK";
+      row.appendChild(iconEl);
+      row.appendChild(badgeEl);
+
+      const msg = targetDoc.createElement("p");
+      msg.className = "pause-headline";
+      msg.textContent = st.error || "Could not check this email right now.";
+      statusBox.appendChild(row);
+      statusBox.appendChild(msg);
+
+      if (st.errorCode === "permission_required" && typeof h.onFixAccess === "function") {
+        const fixBtn = targetDoc.createElement("button");
+        fixBtn.type = "button";
+        fixBtn.className = "pause-btn pause-btn-primary pause-fix-access-btn";
+        fixBtn.textContent = "Fix access";
+        fixBtn.addEventListener("click", h.onFixAccess);
+        actionsRow.appendChild(fixBtn);
+      }
+
+      const retryBtn = targetDoc.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.id = "pause-gmail-check-btn";
+      retryBtn.className = "pause-btn pause-btn-secondary";
+      retryBtn.textContent = "Retry";
+      retryBtn.addEventListener("click", () => {
+        if (typeof h.onManualCheck === "function") h.onManualCheck();
+      });
+      actionsRow.appendChild(retryBtn);
+    } else {
+      // Auto-check OFF or idle on open email
+      statusBox.className = "pause-dock-status verdict-unsure";
+      const head = targetDoc.createElement("p");
+      head.className = "pause-headline";
+      head.textContent = st.autoCheck ? "Ready to check this email." : "Auto-check is OFF.";
+      statusBox.appendChild(head);
+
+      const checkBtn = targetDoc.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.id = "pause-gmail-check-btn";
+      checkBtn.className = "pause-btn pause-btn-primary";
+      checkBtn.textContent = "Check this email with PAUSE";
+      checkBtn.addEventListener("click", () => {
+        if (typeof h.onManualCheck === "function") h.onManualCheck();
+      });
+      actionsRow.appendChild(checkBtn);
+    }
+
+    body.appendChild(statusBox);
+    if (actionsRow.childNodes.length > 0) {
+      body.appendChild(actionsRow);
+    }
+
+    const disc = targetDoc.createElement("p");
+    disc.className = "pause-dock-disclosure";
+    disc.textContent = st.autoCheck
+      ? "Auto-check sends the open email's sender, subject, text & links to your PAUSE server. Click Auto-check to turn OFF."
+      : "Auto-check is OFF. Nothing is sent unless you click Check or turn Auto-check ON.";
+    body.appendChild(disc);
+
+    dock.appendChild(body);
+    return dock;
+  }
+
   return {
     HOST_ID,
+    GMAIL_DOCK_ID,
     adaptBackendResponse: (...args) => getRenderer().adaptBackendResponse(...args),
     ensureShadowHost,
     showCheckingCard,
     showErrorCard,
     showResultCard,
     closeResultCard,
+    showGmailOverlay,
   };
 });

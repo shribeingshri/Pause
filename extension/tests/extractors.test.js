@@ -16,7 +16,7 @@ test("truncateText caps text cleanly at 4000 characters", () => {
   assert.equal(out.length, 4000);
 });
 
-test("extractGmail extracts subject, sender, and visible body of open email only", () => {
+test("extractGmail extracts sender name, sender email, subject, visible body, and link destinations of open email only", () => {
   const html = `
     <div role="main">
       <h2 class="hP" data-legacy-thread-id="th-123">Urgent KYC Update Required</h2>
@@ -25,12 +25,13 @@ test("extractGmail extracts subject, sender, and visible body of open email only
         <div class="a3s">Older collapsed message should be ignored.</div>
       </div>
       <div data-message-id="msg-2" aria-expanded="true">
-        <span class="gD" email="Security-Alert@FakeBank.XYZ">Fake Bank</span>
+        <span class="gD" email="Security-Alert@FakeBank.XYZ" name="HDFC Support Desk">HDFC Support Desk</span>
         <div class="a3s aiL">
-          <p>Your account will be blocked tonight. Share your OTP immediately.</p>
-          <p style="display:none">Hidden trap text that must be ignored</p>
+          <p>Your account will be blocked tonight. <a href="http://hdfc-kyc-update.xyz/verify">Click here to verify</a>.</p>
+          <p><a href="mailto:help@example.com">Email us</a></p>
+          <p style="display:none">Hidden trap text <a href="https://hidden-link.example">Hidden</a></p>
           <span aria-hidden="true">Screen reader hidden noise</span>
-          <div class="gmail_quote">Quoted thread reply that should not be sent.</div>
+          <div class="gmail_quote">Quoted thread reply <a href="https://quoted.example">Quoted</a></div>
         </div>
         <div class="aZo">invoice_attachment.pdf</div>
       </div>
@@ -42,13 +43,17 @@ test("extractGmail extracts subject, sender, and visible body of open email only
   assert.ok(res);
   assert.equal(res.subject, "Urgent KYC Update Required");
   assert.equal(res.sender, "security-alert@fakebank.xyz");
-  assert.match(res.body, /Your account will be blocked tonight\. Share your OTP immediately\./);
+  assert.equal(res.senderName, "HDFC Support Desk");
+  assert.deepEqual(res.links, ["http://hdfc-kyc-update.xyz/verify"]);
+  assert.match(res.body, /Your account will be blocked tonight\./);
   assert.doesNotMatch(res.body, /Hidden trap text/);
   assert.doesNotMatch(res.body, /Screen reader hidden noise/);
   assert.doesNotMatch(res.body, /Quoted thread reply/);
   assert.doesNotMatch(res.body, /Older collapsed message/);
   assert.doesNotMatch(res.body, /invoice_attachment\.pdf/);
-  assert.match(res.text, /^Subject: Urgent KYC Update Required/);
+  assert.match(res.text, /From: HDFC Support Desk <security-alert@fakebank\.xyz>/);
+  assert.match(res.text, /Subject: Urgent KYC Update Required/);
+  assert.match(res.text, /Links: http:\/\/hdfc-kyc-update\.xyz\/verify/);
 });
 
 test("extractGmail returns null on Gmail inbox list view", () => {

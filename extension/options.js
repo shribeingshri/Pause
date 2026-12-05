@@ -178,12 +178,13 @@
       if (chromeApi && chromeApi.storage && chromeApi.storage.sync) {
         const stored = await chromeApi.storage.sync.get({
           backendUrl: bg.DEFAULT_API_URL,
-          gmailAutoCheck: false,
+          gmailAutoCheck: true,
         });
         input.value = stored.backendUrl || bg.DEFAULT_API_URL;
         if (autoCheckBox) autoCheckBox.checked = Boolean(stored.gmailAutoCheck);
       } else {
         input.value = bg.DEFAULT_API_URL;
+        if (autoCheckBox) autoCheckBox.checked = true;
       }
       await updateAllowButtonVisibility();
     }
