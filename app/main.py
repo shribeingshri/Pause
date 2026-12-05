@@ -183,6 +183,10 @@ def create_app() -> FastAPI:
     def serve_install():
         return _serve_static_html("install.html")
 
+    @app.get("/whatsapp-demo", include_in_schema=False)
+    def serve_whatsapp_demo():
+        return _serve_static_html("whatsapp_demo.html")
+
     return app
 
 

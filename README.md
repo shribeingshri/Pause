@@ -3,12 +3,13 @@
 **"Scammers don't beat your phone. They beat your calm."**
 **Spot it. Stop it. Before it costs anything.**
 
-PAUSE is an AI-powered consumer scam shield built for the **Fraud Shield — Fighting AI-Powered Scams** challenge. It unifies **4 surfaces** backed by one shared **FastAPI + Scikit-Learn + Hybrid Risk Engine**:
+PAUSE is an AI-powered consumer scam shield built for the **Fraud Shield — Fighting AI-Powered Scams** challenge. It unifies **5 surfaces** backed by one shared **FastAPI + Scikit-Learn + Hybrid Risk Engine**:
 
 1. **Web Application (`static/`)** — Manual checker, 8 realistic examples, model evaluation view, and emergency rescue flow.
-2. **Gmail Chrome Extension (`extension/gmail.js`)** — Buyhatke-style contextual overlay inside Gmail Web.
-3. **WhatsApp Web Chrome Extension (`extension/whatsapp.js`)** — Click-to-check `PAUSE mode` plus opt-in incoming-message protection inside WhatsApp Web.
-4. **Android Companion App (`android/`)** — Native **Share to PAUSE** (`ACTION_SEND`) app for checking forwarded/shared WhatsApp messages on Android phones.
+2. **Interactive WhatsApp Simulator (`/whatsapp-demo`)** — Simulated WhatsApp prototype with 10 multi-message scenarios, live demo mode, and real-time inline `/api/analyze` alerts.
+3. **Gmail Chrome Extension (`extension/gmail.js`)** — Buyhatke-style contextual overlay inside Gmail Web.
+4. **WhatsApp Web Chrome Extension (`extension/whatsapp.js`)** — Click-to-check `PAUSE mode` plus opt-in incoming-message protection inside WhatsApp Web.
+5. **Android Companion App (`android/`)** — Native **Share to PAUSE** (`ACTION_SEND`) app for checking forwarded/shared WhatsApp messages on Android phones.
 
 ---
 
@@ -216,7 +217,7 @@ See [`android/README.md`](android/README.md) for build and installation instruct
 - `GET /api/examples` — Returns 8 curated scam and legitimate examples.
 - `POST /api/whatsapp-link` — Builds a safe `https://wa.me/?text=...` link.
 - `GET /api/eval` — Returns evaluation metrics and model metadata JSON.
-- `GET /`, `GET /eval`, `GET /privacy` — Web UI pages.
+- `GET /`, `GET /whatsapp-demo`, `GET /install`, `GET /eval`, `GET /privacy` — Web UI pages (note: `/whatsapp-demo` is an interactive prototype simulator, not connected to real WhatsApp accounts).
 
 ---
 

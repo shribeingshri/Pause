@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PAUSE WhatsApp Simulator — Interactive Prototype</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/whatsapp_demo.css">
+</head>
+<body class="wa-demo-body">
+  <header class="site-header">
+    <div class="container wa-wide-container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">||</span>
+        <div>
+          <h1 class="brand-title">Pause</h1>
+          <p class="brand-sub">Spot it. Stop it. Before it costs anything.</p>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/" class="nav-link">Check a Message</a>
+        <a href="/whatsapp-demo" class="nav-link active">WhatsApp Simulator</a>
+        <a href="/#rescue-section" class="nav-link nav-link-rescue">I already paid or shared something</a>
+        <a href="/eval" class="nav-link">Model Evaluation</a>
+        <a href="/privacy" class="nav-link">Privacy</a>
+        <a href="/install" class="nav-link nav-link-chrome">Add to Chrome</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container wa-wide-container wa-demo-main">
+    <!-- Mandatory Prototype Disclosure -->
+    <section class="wa-disclosure-bar" aria-label="Prototype disclosure">
+      <div class="wa-disclosure-main">
+        <span class="wa-proto-pill">PAUSE WhatsApp Simulator — Interactive prototype</span>
+        <p class="wa-disclosure-text">
+          This prototype demonstrates how PAUSE could analyse incoming WhatsApp messages and provide contextual scam warnings. Real WhatsApp integration is a proposed future implementation.
+        </p>
+      </div>
+      <div class="wa-engine-status" id="backend-health-pill" aria-live="polite">
+        <span class="wa-status-dot" aria-hidden="true"></span>
+        <span id="backend-health-text">Checking PAUSE engine...</span>
+      </div>
+    </section>
+
+    <!-- Evaluator Scenario & Live Demo Control Strip -->
+    <section class="wa-control-strip" aria-label="Simulator demonstration controls">
+      <div class="wa-control-group">
+        <label for="scenario-select" class="wa-control-label">Scenario:</label>
+        <select id="scenario-select" class="wa-scenario-select" aria-label="Select demonstration scenario"></select>
+      </div>
+
+      <div class="wa-control-actions">
+        <button type="button" class="btn btn-whatsapp btn-sm" id="live-demo-start-btn">
+          <span aria-hidden="true">&#9654;</span> Start Live Demo
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="live-demo-pause-btn">
+          Pause Demo
+        </button>
+        <button type="button" class="btn btn-danger-outline btn-sm hidden" id="live-demo-stop-btn">
+          Stop Demo
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="trigger-incoming-btn" title="Deliver the next simulated incoming message in this chat">
+          + Incoming Message
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="reset-chat-btn" title="Reset current scenario and re-analyse">
+          Reset Chat
+        </button>
+        <span id="live-demo-status" class="wa-live-status hidden" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- Main WhatsApp-Inspired Messenger Shell -->
+    <section class="wa-shell" id="wa-simulator-app" data-mobile-view="list" aria-label="Simulated messaging workspace">
+      <!-- Left Sidebar: Conversation List -->
+      <aside class="wa-sidebar" aria-label="Conversations">
+        <div class="wa-sidebar-header">
+          <div class="wa-user-chip">
+            <span class="wa-shield-avatar" aria-hidden="true">||</span>
+            <div>
+              <div class="wa-sidebar-title">Simulated Chats</div>
+              <div class="wa-sidebar-sub">10 preloaded scam &amp; legit scenarios</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wa-search-box">
+          <input
+            type="search"
+            id="chat-search-input"
+            class="wa-search-input"
+            placeholder="Search contacts, topics, or messages..."
+            aria-label="Search conversations"
+          >
+          <div class="wa-filter-pills" role="group" aria-label="Filter conversations">
+            <button type="button" class="wa-filter-pill active" data-filter="all">All (10)</button>
+            <button type="button" class="wa-filter-pill" data-filter="scam">Suspicious (7)</button>
+            <button type="button" class="wa-filter-pill" data-filter="legit">Legitimate (3)</button>
+          </div>
+        </div>
+
+        <div class="wa-chat-list" id="chat-list" role="list"></div>
+      </aside>
+
+      <!-- Right Pane: Active Conversation -->
+      <div class="wa-chat-pane" aria-label="Active conversation">
+        <header class="wa-chat-header">
+          <div class="wa-chat-contact">
+            <button type="button" class="wa-mobile-back-btn" id="mobile-back-btn" aria-label="Back to chat list">
+              &#8592; Chats
+            </button>
+            <div class="wa-avatar" id="active-contact-avatar" aria-hidden="true"></div>
+            <div class="wa-contact-info">
+              <div class="wa-contact-name-row">
+                <h2 class="wa-contact-name" id="active-contact-name">Select a conversation</h2>
+                <span class="wa-scenario-badge" id="active-scenario-tag"></span>
+              </div>
+              <p class="wa-contact-meta" id="active-contact-meta"></p>
+            </div>
+          </div>
+          <div class="wa-header-shield" title="Incoming messages are checked live via POST /api/analyze">
+            <span class="wa-header-shield-mark" aria-hidden="true">||</span>
+            <span>PAUSE Shield: ON</span>
+          </div>
+        </header>
+
+        <div class="wa-messages-viewport" id="messages-viewport" role="log" aria-live="polite" aria-relevant="additions">
+          <div class="wa-chat-notice">
+            Simulated environment · Incoming messages are analysed live by PAUSE (Rules + ML + URLhaus) via <code>/api/analyze</code>.
+          </div>
+          <div id="messages-list" class="wa-messages-list"></div>
+        </div>
+
+        <footer class="wa-composer">
+          <form id="composer-form" class="wa-composer-form" novalidate>
+            <label for="composer-input" class="sr-only">Type a message</label>
+            <input
+              type="text"
+              id="composer-input"
+              class="wa-composer-input"
+              maxlength="6000"
+              autocomplete="off"
+              placeholder="Type a message (send as your reply or simulate an incoming message)..."
+            >
+            <div class="wa-composer-btns">
+              <button
+                type="button"
+                class="wa-btn-incoming"
+                id="send-incoming-btn"
+                title="Deliver this text as a simulated incoming message and analyse it with PAUSE"
+              >
+                Simulate Incoming
+              </button>
+              <button
+                type="submit"
+                class="wa-btn-send"
+                id="send-outgoing-btn"
+                title="Send as your outgoing message"
+              >
+                <span>Send</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                  <path d="M22 2L11 13"></path>
+                  <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container wa-wide-container">
+    PAUSE — Simulated WhatsApp Prototype (Not affiliated with WhatsApp Inc.) ·
+    <a href="/">Web Checker</a> ·
+    <a href="/install">Add to Chrome</a> ·
+    <a href="/privacy">Privacy Policy</a> ·
+    <a href="/eval">Model Evaluation</a>
+  </footer>
+
+  <script src="/static/whatsapp_demo.js"></script>
+</body>
+</html>
