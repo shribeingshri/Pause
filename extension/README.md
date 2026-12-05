@@ -43,15 +43,14 @@ Before loading the extension, start your PAUSE FastAPI backend locally (`uvicorn
 - When **Auto-check: OFF** is selected, PAUSE does not automatically read or send emails or scan your inbox; you can still click **Check this email with PAUSE** manually.
 
 ## 7. How WhatsApp Web Integration Works
-- Works on **WhatsApp Web** (`https://web.whatsapp.com/*`) only. Does not support the native WhatsApp mobile app.
-- PAUSE never monitors WhatsApp automatically and never scans your chat list or conversation history.
+- Works on **WhatsApp Web** (`https://web.whatsapp.com/*`) only. Does not support the native WhatsApp mobile app (use the Android Share-to-PAUSE app in `android/` for WhatsApp on Android phones).
+- PAUSE never monitors WhatsApp automatically by default and never scans your chat list or conversation history.
 - Right-clicking selected text and picking **Check with PAUSE** injects the inline Shadow DOM card near your selection (or falls back to the popup/badge on protected pages like `chrome://` or PDFs).
 
-## 8. How PAUSE Mode Works
-- On WhatsApp Web, PAUSE shows a floating pill at the bottom-right: **PAUSE mode: OFF**.
-- While **OFF**, clicking messages does nothing—no text is read or sent.
-- Click the pill to switch it to **PAUSE mode: ON**.
-- While **ON**, clicking a single message bubble sends only that bubble's visible text to PAUSE and shows an inline verdict card right beside/above it, with a **Show more** toggle for full details and a collapsed **I already paid or shared something** checklist.
+## 8. How PAUSE Mode & Opt-In Auto-Check Work
+- On WhatsApp Web, PAUSE shows two controls at the bottom-right, both starting **OFF** by default:
+  1. **PAUSE mode: OFF / ON** — While **ON**, clicking a single message bubble checks only that clicked message.
+  2. **Auto incoming: OFF / ON** — Opt-in protection for newly arriving incoming messages in the currently open chat only. When **OFF**, nothing is observed or read. When **ON**, only newly arriving incoming bubbles (`.message-in`) in the open chat are checked (never `#pane-side` chat lists, outgoing messages, contact names, or phone numbers).
 
 ## 9. Exact Data Sent to the Backend
 - **Gmail**:

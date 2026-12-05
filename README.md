@@ -3,7 +3,12 @@
 **"Scammers don't beat your phone. They beat your calm."**
 **Spot it. Stop it. Before it costs anything.**
 
-PAUSE is an AI-powered consumer scam shield built for the **Fraud Shield — Fighting AI-Powered Scams** challenge. It pairs a **Web Application** and a **Chrome Manifest V3 Extension** (supporting websites and **WhatsApp Web** via explicit user text selection) backed by a shared **FastAPI + Scikit-Learn + Hybrid Risk Engine**.
+PAUSE is an AI-powered consumer scam shield built for the **Fraud Shield — Fighting AI-Powered Scams** challenge. It unifies **4 surfaces** backed by one shared **FastAPI + Scikit-Learn + Hybrid Risk Engine**:
+
+1. **Web Application (`static/`)** — Manual checker, 8 realistic examples, model evaluation view, and emergency rescue flow.
+2. **Gmail Chrome Extension (`extension/gmail.js`)** — Buyhatke-style contextual overlay inside Gmail Web.
+3. **WhatsApp Web Chrome Extension (`extension/whatsapp.js`)** — Click-to-check `PAUSE mode` plus opt-in incoming-message protection inside WhatsApp Web.
+4. **Android Companion App (`android/`)** — Native **Share to PAUSE** (`ACTION_SEND`) app for checking forwarded/shared WhatsApp messages on Android phones.
 
 ---
 
@@ -189,6 +194,18 @@ PAUSE includes a Chrome Manifest V3 extension in [`extension/`](extension/) for 
 4. Open the PAUSE extension, click **Allow access** (or open Settings, enter your URL, and click **Save**) and verify **Test connection** shows `Connected.`.
 
 See [`extension/README.md`](extension/README.md) for full details and troubleshooting.
+
+---
+
+## 8b. Android Companion App (Share to PAUSE)
+
+The [`android/`](android/) directory contains a native Kotlin + Jetpack Compose companion app for WhatsApp on Android phones:
+
+- Uses Android's standard `ACTION_SEND` (`text/plain`) share intent so users can share any suspicious WhatsApp message directly to **Check with PAUSE** without copying and pasting.
+- Submits `{"text": "...", "channel": "whatsapp"}` to the same FastAPI `/api/analyze` backend and renders the verdict (`LIKELY SCAM`, `BE CAREFUL`, `LOOKS OK`, `NOT SURE`), suspicious phrases, tactics, extracted links, and safe actions.
+- **Platform limitation**: WhatsApp does not offer a public API to read personal chats automatically on Android, so PAUSE uses explicit Share-to-PAUSE intents (never reading private databases or bypassing encryption).
+
+See [`android/README.md`](android/README.md) for build and installation instructions.
 
 ---
 
