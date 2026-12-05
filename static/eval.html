@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Evaluation — PAUSE</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">||</span>
+        <div>
+          <h1 class="brand-title">Pause</h1>
+          <p class="brand-sub">Spot it. Stop it. Before it costs anything.</p>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/" class="nav-link">Check a Message</a>
+        <a href="/#rescue-section" class="nav-link nav-link-rescue">I already paid or shared something</a>
+        <a href="/eval" class="nav-link active">Model Evaluation</a>
+        <a href="/privacy" class="nav-link">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 class="card-title">PAUSE Model &amp; Hybrid Engine Evaluation</h2>
+      <p class="card-subtitle">
+        Real metrics computed from held-out test splits (<code>data/eval_set.csv</code>) and 42 realistic handwritten cases (<code>data/handwritten_cases.csv</code>).
+        Model scores are uncalibrated confidence scores, not guaranteed probabilities.
+      </p>
+      <div id="eval-content">Loading evaluation report...</div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    PAUSE · <a href="/">Back to Checker</a> · <a href="/privacy">Privacy Policy</a>
+  </footer>
+
+  <script src="/static/eval.js"></script>
+</body>
+</html>

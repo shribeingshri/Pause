@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy &amp; Security — PAUSE</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">||</span>
+        <div>
+          <h1 class="brand-title">Pause</h1>
+          <p class="brand-sub">Spot it. Stop it. Before it costs anything.</p>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/" class="nav-link">Check a Message</a>
+        <a href="/#rescue-section" class="nav-link nav-link-rescue">I already paid or shared something</a>
+        <a href="/eval" class="nav-link">Model Evaluation</a>
+        <a href="/privacy" class="nav-link active">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 class="card-title">Privacy &amp; Security Commitments</h2>
+      <p class="card-subtitle">Honest details about how PAUSE handles the text you check.</p>
+
+      <h3>1. No permanent storage or message logging</h3>
+      <p>
+        The PAUSE backend analyses your message in memory and immediately discards it. We do not write your message text,
+        sender name, or phone numbers to application logs or a database.
+      </p>
+
+      <h3>2. Optional AI Explanation Layer (Gemini)</h3>
+      <p>
+        PAUSE's primary detection runs locally on the backend server using our Rules Engine and trained Scikit-Learn ML models.
+        If the server operator has configured <code>GEMINI_API_KEY</code>, the message text (capped at 2,500 characters) is also
+        sent to Google's Gemini API solely to generate a plain-language explanation. When <code>GEMINI_API_KEY</code> is not set,
+        no message data leaves the PAUSE server.
+      </p>
+
+      <h3>3. Chrome Extension Privacy</h3>
+      <ul>
+        <li>PAUSE never scrapes entire web pages or reads your WhatsApp inbox automatically.</li>
+        <li>Text is sent to the backend <strong>only</strong> when you explicitly select text and click <em>Check with PAUSE</em>, or paste it into the popup.</li>
+        <li>Your configured backend URL is stored locally in Chrome storage.</li>
+      </ul>
+
+      <h3>4. Complaint Summary Generator</h3>
+      <p>
+        The "I already paid or shared something" complaint summary form runs 100% inside your browser. None of the details you enter
+        (dates, amounts, UPI IDs, or phone numbers) are transmitted to the PAUSE backend.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    PAUSE · <a href="/">Back to Checker</a> · <a href="/eval">Model Evaluation</a>
+  </footer>
+</body>
+</html>

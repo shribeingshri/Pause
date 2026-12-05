@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PAUSE Extension Settings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="ext-page">
+  <header class="header">
+    <div class="brand">
+      <span class="mark">||</span>
+      <div>
+        <h1 class="title">PAUSE Settings</h1>
+        <p class="subtitle">Simple safety controls and privacy info</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="card" aria-labelledby="api-settings-heading">
+      <h2 id="api-settings-heading" style="margin:0 0 10px; font-size:16px;">API Settings</h2>
+      <label for="backend-url">PAUSE Server Address</label>
+      <input type="url" id="backend-url" placeholder="http://localhost:8000" required>
+      <p class="muted" style="margin-top:0;">
+        Use <code>http://localhost:8000</code> on your computer, or enter your deployed HTTPS PAUSE server link.
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="save-btn" class="btn btn-primary" style="flex:1; min-height:40px;">Save</button>
+        <button type="button" id="test-btn" class="btn btn-secondary" style="min-height:40px;">Test connection</button>
+        <button type="button" id="reset-btn" class="btn btn-secondary" style="min-height:40px;">Reset default</button>
+      </div>
+      <div id="conn-status-box" class="muted" role="status" aria-live="polite" style="margin-top:10px; font-weight:600;"></div>
+    </section>
+
+    <section class="card" aria-labelledby="gmail-settings-heading">
+      <h2 id="gmail-settings-heading" style="margin:0 0 10px; font-size:16px;">Gmail Setting</h2>
+      <label style="display:flex; align-items:center; gap:10px; cursor:pointer; min-height:40px;">
+        <input type="checkbox" id="gmail-autocheck" style="width:20px; height:20px;">
+        <span>Auto-check emails I open (Gmail only)</span>
+      </label>
+      <p class="muted" style="margin:6px 0 0;">
+        Default is OFF. When enabled, PAUSE checks an email when you open it. It sends the email subject,
+        visible message text and sender address to your configured PAUSE server. You can turn this off at any time.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading" style="margin:0 0 8px; font-size:16px;">What does this extension send?</h2>
+      <p style="margin:6px 0 4px;"><strong>Gmail:</strong></p>
+      <ul>
+        <li>Subject.</li>
+        <li>Visible email body.</li>
+        <li>Sender email address.</li>
+      </ul>
+      <p style="margin:10px 0 4px;"><strong>WhatsApp:</strong></p>
+      <ul>
+        <li>Only the clicked message text (never contact names, phone numbers, or chat history).</li>
+      </ul>
+      <p style="margin:10px 0 4px;"><strong>General:</strong></p>
+      <ul>
+        <li>Maximum 4,000 characters.</li>
+        <li>No attachments.</li>
+        <li>No chat history.</li>
+        <li>No inbox scanning.</li>
+        <li>No automatic WhatsApp monitoring.</li>
+        <li>No permanent message storage.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="background.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

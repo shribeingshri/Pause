@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PAUSE — Scam Check</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="ext-popup">
+  <header class="header">
+    <div class="brand">
+      <span class="mark">||</span>
+      <div>
+        <h1 class="title">PAUSE</h1>
+        <p class="subtitle">Spot it. Stop it. Before it costs anything.</p>
+      </div>
+    </div>
+    <span id="conn-status" class="status-dot">Checking...</span>
+  </header>
+
+  <main class="main">
+    <div class="card">
+      <label for="popup-text">Paste a message you want to check</label>
+      <textarea id="popup-text" maxlength="4000" placeholder="Paste a WhatsApp message, email, or SMS..."></textarea>
+
+      <label for="popup-channel">Where did you see it?</label>
+      <select id="popup-channel">
+        <option value="whatsapp">WhatsApp</option>
+        <option value="gmail">Gmail</option>
+        <option value="website">Website</option>
+        <option value="sms">SMS</option>
+        <option value="phone_call">Phone Call</option>
+        <option value="social_media">Social Media</option>
+      </select>
+
+      <button type="button" id="analyze-btn" class="btn btn-primary" style="min-height:40px;">Check with PAUSE</button>
+      <div id="popup-error" class="error-box hidden" role="alert"></div>
+    </div>
+
+    <div class="card">
+      <strong>In-page checking</strong>
+      <p class="muted" style="margin:4px 0 0;">
+        In <strong>Gmail Web</strong>, open an email and click <em>Check this email with PAUSE</em>.
+        In <strong>WhatsApp Web</strong>, switch <em>PAUSE mode: ON</em> and click any single message.
+        You can also select text on any page, right-click, and pick <em>Check with PAUSE</em>.
+      </p>
+      <div class="row-links">
+        <a id="open-webapp-link" href="http://localhost:8000" target="_blank" rel="noopener noreferrer">Open full PAUSE Web App</a>
+        <a id="open-options-link" href="#">Settings</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

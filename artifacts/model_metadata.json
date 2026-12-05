@@ -1,0 +1,198 @@
+{
+  "trained_at_utc": "2026-12-05T06:22:40.645164+00:00",
+  "random_seed": 42,
+  "algorithm": "TF-IDF (word 1-2 + char_wb 3-5) + LogisticRegression(class_weight='balanced')",
+  "models": {
+    "sms_classifier": {
+      "model_name": "sms_classifier",
+      "modality": "sms",
+      "artifact": "sms_classifier.joblib",
+      "artifact_size_mb": 0.468,
+      "best_C": 2.0,
+      "train_rows": 12954,
+      "val_rows": 2776,
+      "eval_rows": 2777,
+      "val_metrics": {
+        "accuracy": 0.9896,
+        "precision": 0.9912,
+        "recall": 0.9772,
+        "f1": 0.9842,
+        "scam_recall": 0.9772,
+        "legit_fpr": 0.0043,
+        "confusion_matrix": {
+          "tn": 1846,
+          "fp": 8,
+          "fn": 21,
+          "tp": 901
+        },
+        "support": {
+          "legit": 1854,
+          "scam": 922,
+          "total": 2776
+        }
+      },
+      "eval_metrics": {
+        "accuracy": 0.9935,
+        "precision": 0.9934,
+        "recall": 0.987,
+        "f1": 0.9902,
+        "scam_recall": 0.987,
+        "legit_fpr": 0.0032,
+        "confusion_matrix": {
+          "tn": 1850,
+          "fp": 6,
+          "fn": 12,
+          "tp": 909
+        },
+        "support": {
+          "legit": 1856,
+          "scam": 921,
+          "total": 2777
+        }
+      },
+      "score_note": "Raw LogisticRegression predict_proba score (uncalibrated confidence score, not a calibrated real-world probability)."
+    },
+    "conversation_classifier": {
+      "model_name": "conversation_classifier",
+      "modality": "conversation",
+      "artifact": "conversation_classifier.joblib",
+      "artifact_size_mb": 0.462,
+      "best_C": 0.5,
+      "train_rows": 1649,
+      "val_rows": 353,
+      "eval_rows": 354,
+      "val_metrics": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "scam_recall": 1.0,
+        "legit_fpr": 0.0,
+        "confusion_matrix": {
+          "tn": 186,
+          "fp": 0,
+          "fn": 0,
+          "tp": 167
+        },
+        "support": {
+          "legit": 186,
+          "scam": 167,
+          "total": 353
+        }
+      },
+      "eval_metrics": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "scam_recall": 1.0,
+        "legit_fpr": 0.0,
+        "confusion_matrix": {
+          "tn": 186,
+          "fp": 0,
+          "fn": 0,
+          "tp": 168
+        },
+        "support": {
+          "legit": 186,
+          "scam": 168,
+          "total": 354
+        }
+      },
+      "score_note": "Raw LogisticRegression predict_proba score (uncalibrated confidence score, not a calibrated real-world probability)."
+    },
+    "call_classifier": {
+      "model_name": "call_classifier",
+      "modality": "call",
+      "artifact": "call_classifier.joblib",
+      "artifact_size_mb": 0.034,
+      "best_C": 0.5,
+      "train_rows": 520,
+      "val_rows": 111,
+      "eval_rows": 112,
+      "val_metrics": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "scam_recall": 1.0,
+        "legit_fpr": 0.0,
+        "confusion_matrix": {
+          "tn": 16,
+          "fp": 0,
+          "fn": 0,
+          "tp": 95
+        },
+        "support": {
+          "legit": 16,
+          "scam": 95,
+          "total": 111
+        }
+      },
+      "eval_metrics": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "scam_recall": 1.0,
+        "legit_fpr": 0.0,
+        "confusion_matrix": {
+          "tn": 17,
+          "fp": 0,
+          "fn": 0,
+          "tp": 95
+        },
+        "support": {
+          "legit": 17,
+          "scam": 95,
+          "total": 112
+        }
+      },
+      "score_note": "Raw LogisticRegression predict_proba score (uncalibrated confidence score, not a calibrated real-world probability)."
+    },
+    "sms_category_classifier": {
+      "model_name": "sms_category_classifier",
+      "modality": "sms_scam_only",
+      "artifact": "sms_category_classifier.joblib",
+      "artifact_size_mb": 0.489,
+      "best_C": 2.0,
+      "classes": [
+        "authority_digital_arrest",
+        "financial_investment",
+        "kyc_bank",
+        "parcel_romance_extortion"
+      ],
+      "train_rows": 3408,
+      "val_rows": 730,
+      "eval_rows": 733,
+      "eval_accuracy": 0.9795,
+      "eval_macro_f1": 0.9797,
+      "per_category": {
+        "authority_digital_arrest": {
+          "precision": 0.9852,
+          "recall": 0.9828,
+          "f1": 0.984,
+          "support": 406
+        },
+        "financial_investment": {
+          "precision": 0.9643,
+          "recall": 0.9759,
+          "f1": 0.9701,
+          "support": 166
+        },
+        "kyc_bank": {
+          "precision": 0.9697,
+          "recall": 0.96,
+          "f1": 0.9648,
+          "support": 100
+        },
+        "parcel_romance_extortion": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 61
+        }
+      }
+    }
+  }
+}

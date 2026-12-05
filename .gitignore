@@ -1,0 +1,38 @@
+# Raw datasets (NEVER commit raw datasets)
+scam-dataset/
+india-spam-sms/
+ScamShield-IN/
+hinglish-call-dataset/
+sms+spam+collection/
+uci-sms-spam/
+scammer-conversation/
+scam-dialogue/
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Python & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Node / extension test dependencies
+node_modules/
+extension/node_modules/
+npm-debug.log*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Arbitrary pickle files
+*.pkl
+*.pickle

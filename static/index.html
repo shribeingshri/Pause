@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PAUSE — Spot it. Stop it. Before it costs anything.</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">||</span>
+        <div>
+          <h1 class="brand-title">Pause</h1>
+          <p class="brand-sub">Spot it. Stop it. Before it costs anything.</p>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#checker-section" class="nav-link active" id="nav-check">Check a Message</a>
+        <a href="#rescue-section" class="nav-link nav-link-rescue" id="nav-rescue">I already paid or shared something</a>
+        <a href="/eval" class="nav-link">Model Evaluation</a>
+        <a href="/privacy" class="nav-link">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="hero-note">
+      <strong>Scammers don't beat your phone. They beat your calm.</strong>
+      Paste any suspicious SMS, WhatsApp text, website offer, or what a caller said. PAUSE checks for manipulation hooks before you act.
+    </p>
+
+    <section id="checker-section" class="card" aria-labelledby="checker-heading">
+      <h2 id="checker-heading" class="card-title">Check before you reply, click, or pay</h2>
+      <p class="card-subtitle">No account required. We do not log or store the messages you paste.</p>
+
+      <form id="analyze-form" novalidate>
+        <div class="field-group">
+          <label for="message-input">Paste the message, or type what the caller said.</label>
+          <textarea
+            id="message-input"
+            name="text"
+            maxlength="6000"
+            placeholder="Example: This is Inspector Verma from Mumbai Cyber Crime. Your Aadhaar was used in an illegal parcel..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="row-2">
+          <div class="field-group">
+            <label for="channel-select">Where did you receive this?</label>
+            <select id="channel-select" name="channel">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="sms">SMS</option>
+              <option value="phone_call">Phone / Video Call</option>
+              <option value="website">Website / Ad</option>
+              <option value="email">Email</option>
+              <option value="social_media">Social Media (Instagram / Telegram)</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="sender-input">Sender name or number (optional)</label>
+            <input
+              type="text"
+              id="sender-input"
+              name="sender"
+              maxlength="160"
+              placeholder="e.g. Unknown +91 number, AD-HDFCBK"
+            >
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary" id="submit-btn">Check this now</button>
+          <button type="button" class="btn btn-secondary" id="clear-btn">Clear</button>
+          <button type="button" class="btn btn-danger-outline" id="jump-rescue-btn">I already paid or shared something</button>
+        </div>
+
+        <div id="form-error" class="error-box hidden" role="alert"></div>
+      </form>
+
+      <div class="examples-wrap">
+        <div class="examples-label">Try a realistic example:</div>
+        <div id="examples-container" class="examples-grid"></div>
+      </div>
+    </section>
+
+    <section id="result-section" class="card hidden" aria-live="polite" aria-labelledby="result-headline">
+      <div id="verdict-banner" class="verdict-banner">
+        <div class="verdict-pill-row">
+          <span id="verdict-badge" class="badge"></span>
+          <span id="confidence-badge" class="badge"></span>
+          <span id="mode-badge" class="badge"></span>
+        </div>
+        <h2 id="result-headline" class="verdict-headline"></h2>
+        <p id="result-summary" class="verdict-summary"></p>
+      </div>
+
+      <div class="field-group">
+        <strong>Detected category:</strong> <span id="scam-type-label"></span>
+        &nbsp;·&nbsp;
+        <strong>Scam stage:</strong> <span id="stage-label"></span>
+      </div>
+
+      <div id="highlighted-wrapper" class="field-group">
+        <label>Message checked (suspicious phrases highlighted):</label>
+        <div id="highlighted-text" class="highlighted-box"></div>
+      </div>
+
+      <div id="tactics-wrapper" class="field-group">
+        <label>Why this triggered a warning (manipulation tactics):</label>
+        <div id="tactics-list" class="tactics-list"></div>
+      </div>
+
+      <div class="guidance-grid">
+        <div class="guidance-panel">
+          <h3 id="safe-action-headline">Recommended safe action</h3>
+          <ul id="safe-steps-list"></ul>
+        </div>
+        <div class="guidance-panel">
+          <h3>What to avoid doing</h3>
+          <ul id="do-not-list"></ul>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <a id="whatsapp-share-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+          Ask someone you trust on WhatsApp
+        </a>
+        <button type="button" class="btn btn-secondary" id="copy-analysis-btn">Copy analysis</button>
+        <button type="button" class="btn btn-secondary" id="analyze-another-btn">Analyse another message</button>
+        <span id="copy-status" class="status-toast" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section id="rescue-section" class="card" aria-labelledby="rescue-heading">
+      <h2 id="rescue-heading" class="card-title">I already paid or shared something</h2>
+      <p class="card-subtitle">
+        Stay calm and act quickly. Do not feel ashamed—scammers use psychological pressure that fools even experts.
+      </p>
+
+      <div class="rescue-banner">
+        <strong>Immediate India Emergency Contacts</strong>
+        <div class="rescue-numbers">
+          <div class="helpline-box">
+            <strong>Call 1930</strong>
+            National Cyber Crime Helpline (call immediately for financial fraud to help freeze transactions).
+          </div>
+          <div class="helpline-box">
+            <strong>cybercrime.gov.in</strong>
+            File an official cybercrime complaint online at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">https://cybercrime.gov.in</a>.
+          </div>
+          <div class="helpline-box">
+            <strong>Sanchar Saathi Chakshu</strong>
+            Report suspected fraud calls, SMS, or WhatsApp messages at <a href="https://sancharsaathi.gov.in/sfc/" target="_blank" rel="noopener noreferrer">sancharsaathi.gov.in</a>.
+          </div>
+        </div>
+        <p style="margin:0; font-size:0.9rem; color:#7f1d1d;">
+          Important note: Money recovery cannot be guaranteed, but reporting within the first hour gives banks the best chance to block transfers.
+        </p>
+      </div>
+
+      <label>What happened? Select the closest situation:</label>
+      <div class="incident-tabs" id="incident-tabs" role="tablist">
+        <button type="button" class="incident-tab active" data-incident="money_transferred">Money transferred</button>
+        <button type="button" class="incident-tab" data-incident="otp_pin_shared">OTP or PIN shared</button>
+        <button type="button" class="incident-tab" data-incident="bank_card_shared">Bank or card details shared</button>
+        <button type="button" class="incident-tab" data-incident="aadhaar_docs_shared">Aadhaar or documents shared</button>
+        <button type="button" class="incident-tab" data-incident="remote_app_installed">Remote-access app installed</button>
+        <button type="button" class="incident-tab" data-incident="suspicious_link_opened">Suspicious link opened</button>
+      </div>
+
+      <div class="incident-steps">
+        <h3 id="incident-title" style="margin-top:0; color:var(--navy);"></h3>
+        <ol id="incident-steps-list" style="margin-bottom:0; padding-left:20px;"></ol>
+      </div>
+
+      <h3 style="color:var(--navy); margin-bottom:6px;">Complaint Summary Generator (100% in your browser)</h3>
+      <p class="card-subtitle" style="margin-bottom:14px;">
+        Prepare a clean summary for 1930, cybercrime.gov.in, or your bank. <strong>Nothing you type here is sent to PAUSE's server.</strong>
+      </p>
+
+      <div class="row-2">
+        <div class="field-group">
+          <label for="rescue-date">Date &amp; approximate time</label>
+          <input type="text" id="rescue-date" placeholder="e.g. 05 Dec 2026, 11:30 AM">
+        </div>
+        <div class="field-group">
+          <label for="rescue-amount">Approximate amount lost (if any)</label>
+          <input type="text" id="rescue-amount" placeholder="e.g. Rs 15,000 (or None)">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field-group">
+          <label for="rescue-upi">UPI ID / Account / Transaction Ref (optional)</label>
+          <input type="text" id="rescue-upi" placeholder="Optional: scammer UPI ID or UTR number">
+        </div>
+        <div class="field-group">
+          <label for="rescue-phone">Scammer phone number / link</label>
+          <input type="text" id="rescue-phone" placeholder="e.g. +91-98xxxxxxxx">
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="rescue-details">What happened (brief description)</label>
+        <textarea id="rescue-details" style="min-height:86px;" placeholder="Describe what they claimed and what happened..."></textarea>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn-primary" id="generate-summary-btn">Generate copyable summary</button>
+        <button type="button" class="btn btn-secondary hidden" id="copy-summary-btn">Copy summary</button>
+        <span id="rescue-copy-status" class="status-toast" aria-live="polite"></span>
+      </div>
+
+      <pre id="rescue-summary-output" class="highlighted-box hidden" style="margin-top:14px; font-family:inherit;"></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    PAUSE — Built for Fraud Shield · Chrome Extension + Web App ·
+    <a href="/privacy">Privacy Policy</a> ·
+    <a href="/eval">Model Evaluation</a>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
