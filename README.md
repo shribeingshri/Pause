@@ -173,19 +173,20 @@ Open `http://localhost:8000` in your browser.
 
 ## 8. Browser Extension
 
-PAUSE includes a Chrome Manifest V3 extension in [`extension/`](extension/) for checking suspicious messages directly inside **Gmail Web** and **WhatsApp Web** using an isolated Shadow DOM card.
+PAUSE includes a Chrome Manifest V3 extension in [`extension/`](extension/) for checking suspicious messages directly inside **Gmail Web**, **WhatsApp Web**, or any webpage. Results appear **inline** inside an isolated Shadow DOM card or directly inside the popup—no separate results window is opened.
 
-- **Supported platforms**: Gmail Web (`https://mail.google.com/*`) and WhatsApp Web (`https://web.whatsapp.com/*`) only. The extension does **not** support the Gmail mobile app or the native WhatsApp mobile app.
+- **Supported platforms**: Gmail Web (`https://mail.google.com/*`) and WhatsApp Web (`https://web.whatsapp.com/*`) only, plus right-click **Check with PAUSE** on selected webpage text. The extension does **not** support the Gmail mobile app or the native WhatsApp mobile app.
 - **Privacy defaults**:
   - WhatsApp messages are **not** automatically monitored. **PAUSE mode** starts **OFF**; only a single clicked message bubble (or selected text) is analysed when you turn it **ON**, with zero contact names, phone numbers, or chat history sent.
   - Gmail **Auto-check emails I open** is optional and **OFF by default**. By default, PAUSE only checks an open email when you click **Check this email with PAUSE** (with selected text taking priority).
-- **Verification note**: Extension extraction, Shadow DOM rendering, privacy minimization, and background API logic are verified via automated `jsdom` fixture tests (`cd extension && npm test`). Live interactive Chrome browser testing against production `mail.google.com` and `web.whatsapp.com` accounts must be run manually after loading unpacked.
+  - Host permissions for your backend server are requested per origin only via the **Allow access** / **Save** controls.
+- **Verification note**: Extension extraction, inline Shadow DOM & popup rendering, permission flows, and background API logic are verified via automated `jsdom` fixture tests with mocked `chrome.*` APIs (`cd extension && npm test`). Live interactive Chrome browser testing against production `mail.google.com` and `web.whatsapp.com` accounts must be run manually after loading unpacked.
 
 ### Installation Steps
 1. Start the PAUSE backend (`uvicorn app.main:app --host 0.0.0.0 --port 8000`) or use your deployed server URL.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select [`extension/`](extension/).
-4. Open the PAUSE extension settings, confirm the backend URL (default `http://localhost:8000`), click **Save**, and click **Test connection**.
+4. Open the PAUSE extension, click **Allow access** (or open Settings, enter your URL, and click **Save**) and verify **Test connection** shows `Connected.`.
 
 See [`extension/README.md`](extension/README.md) for full details and troubleshooting.
 

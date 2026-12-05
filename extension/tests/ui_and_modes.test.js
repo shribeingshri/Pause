@@ -188,5 +188,24 @@ test("WhatsApp PAUSE mode starts OFF, does nothing when OFF, and sends only clic
 
   const host = doc.getElementById(ui.HOST_ID);
   assert.match(host.shadowRoot.textContent, /HIGH RISK/);
+  assert.doesNotMatch(host.shadowRoot.textContent, /Open full result/);
   ctrl.cleanup();
+});
+
+test("In-page Shadow DOM error card shows Fix access button on permission_required", () => {
+  const dom = new JSDOM("<!DOCTYPE html><body></body>");
+  const doc = dom.window.document;
+  let optionsCalled = 0;
+
+  const card = ui.showErrorCard(
+    doc,
+    { errorCode: "permission_required", error: "PAUSE needs access to http://localhost:8000." },
+    { onFixAccess: () => { optionsCalled += 1; } }
+  );
+
+  const fixBtn = card.querySelector(".pause-fix-access-btn");
+  assert.ok(fixBtn);
+  assert.equal(fixBtn.textContent, "Fix access");
+  fixBtn.click();
+  assert.equal(optionsCalled, 1);
 });
