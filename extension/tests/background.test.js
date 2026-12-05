@@ -6,6 +6,7 @@ const bg = require("../background.js");
 
 test("validateApiUrl accepts valid HTTP/HTTPS and rejects embedded credentials or bad schemes", () => {
   assert.equal(bg.validateApiUrl("http://localhost:8000/").url, "http://localhost:8000");
+  assert.equal(bg.buildOriginPattern("http://localhost:8000/").originPattern, "http://localhost/*");
   assert.equal(bg.validateApiUrl("https://pause.example.com/api/").originPattern, "https://pause.example.com/*");
   assert.equal(bg.validateApiUrl("ftp://example.com").valid, false);
   assert.equal(bg.validateApiUrl("https://user:pass@example.com").valid, false);
@@ -136,7 +137,7 @@ test("performHealthCheck verifies /healthz and handles offline / permission stat
     },
     permissionsApi: { contains: async () => true },
   });
-  assert.equal(offline.status, "unreachable");
+  assert.equal(offline.status, "server_unreachable");
 
   const bad = await bg.performHealthCheck("ftp://localhost:8000", {});
   assert.equal(bad.status, "invalid_url");
