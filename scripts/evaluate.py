@@ -136,6 +136,7 @@ def eval_handwritten(registry: ModelRegistry) -> dict[str, Any]:
             AnalyzeRequest(text=rec["text"], channel=rec["channel"]),
             registry=registry,
             use_llm=False,
+            use_urlhaus=False,
         )
         hybrid_preds.append(h.verdict)
 
@@ -189,6 +190,7 @@ def eval_heldout(registry: ModelRegistry) -> dict[str, Any]:
             AnalyzeRequest(text=rec["text"], channel=channel),
             registry=registry,
             use_llm=False,
+            use_urlhaus=False,
         )
         hybrid_preds.append(h.verdict)
 

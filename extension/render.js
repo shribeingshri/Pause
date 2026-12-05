@@ -213,6 +213,7 @@
       doNotList,
       trustMessage,
       whatsappShareUrl,
+      urlIntelligence: Array.isArray(raw.url_intelligence) ? raw.url_intelligence : [],
       uncertaintyNote:
         "PAUSE uses rules and AI models, which can sometimes make mistakes. Never share OTPs or PINs even if a message looks safe.",
     };
@@ -480,6 +481,39 @@
     safeBox.className = "pause-safe";
     safeBox.textContent = adapted.safeAction;
     container.appendChild(safeBox);
+
+    // 3b. URLhaus Threat Intelligence summary (when URLs were checked)
+    if (Array.isArray(adapted.urlIntelligence) && adapted.urlIntelligence.length > 0) {
+      const tiTitle = targetDoc.createElement("div");
+      tiTitle.className = "pause-section-title";
+      tiTitle.textContent = "Threat Intelligence (URLhaus):";
+      container.appendChild(tiTitle);
+
+      adapted.urlIntelligence.slice(0, 3).forEach((u) => {
+        const tiBox = targetDoc.createElement("div");
+        tiBox.className = u.match_status === "match_found" ? "pause-rescue-box" : "pause-claim-card";
+        const heading = targetDoc.createElement("strong");
+        heading.textContent =
+          u.match_status === "match_found"
+            ? "URLhaus: MATCH FOUND — "
+            : u.match_status === "not_found"
+              ? "URLhaus: Not found — "
+              : "URLhaus: Unavailable — ";
+        tiBox.appendChild(heading);
+        tiBox.appendChild(targetDoc.createTextNode(u.message || "URL not found in URLhaus database."));
+
+        const meta = targetDoc.createElement("div");
+        meta.className = "pause-muted";
+        meta.style.marginTop = "3px";
+        const bits = [`Host: ${u.hostname || u.url}`];
+        if (u.threat_type) bits.push(`Threat: ${u.threat_type}`);
+        if (u.url_status) bits.push(`Status: ${u.url_status}`);
+        bits.push(`Source: ${u.source || "URLhaus"}`);
+        meta.textContent = bits.join(" · ");
+        tiBox.appendChild(meta);
+        container.appendChild(tiBox);
+      });
+    }
 
     // 4. Show more toggle + secondary action (Check another / Close)
     const detailsPanel = targetDoc.createElement("div");

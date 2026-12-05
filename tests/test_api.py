@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -65,14 +67,15 @@ def test_analyze_endpoint_scam_and_legit():
     assert legit_resp.status_code == 200
     assert legit_resp.json()["verdict"] == "looks_ok"
 
-    gmail_resp = client.post(
-        "/api/analyze",
-        json={
-            "text": "Subject: Urgent KYC Alert\n\nDear user, click http://sbi-kyc.xyz and share your OTP immediately.",
-            "channel": "gmail",
-            "sender": "alert@sbi-kyc.xyz",
-        },
-    )
+    with patch("app.analyzer.check_urls_with_urlhaus", return_value=[]):
+        gmail_resp = client.post(
+            "/api/analyze",
+            json={
+                "text": "Subject: Urgent KYC Alert\n\nDear user, click http://sbi-kyc.xyz and share your OTP immediately.",
+                "channel": "gmail",
+                "sender": "alert@sbi-kyc.xyz",
+            },
+        )
     assert gmail_resp.status_code == 200
     assert gmail_resp.json()["verdict"] == "likely_scam"
 
@@ -89,13 +92,14 @@ def test_analyze_whatsapp_hinglish_links_and_legit_otp_warning():
     assert hinglish_scam.status_code == 200
     assert hinglish_scam.json()["verdict"] == "likely_scam"
 
-    link_scam = client.post(
-        "/api/analyze",
-        json={
-            "text": "India Post: Pay Rs 25 re-delivery fee at https://indiapost-track-fee.top within 12 hours or item will be returned.",
-            "channel": "whatsapp",
-        },
-    )
+    with patch("app.analyzer.check_urls_with_urlhaus", return_value=[]):
+        link_scam = client.post(
+            "/api/analyze",
+            json={
+                "text": "India Post: Pay Rs 25 re-delivery fee at https://indiapost-track-fee.top within 12 hours or item will be returned.",
+                "channel": "whatsapp",
+            },
+        )
     assert link_scam.status_code == 200
     link_data = link_scam.json()
     assert link_data["verdict"] == "likely_scam"

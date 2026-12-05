@@ -456,6 +456,11 @@ mark.phrase-mark {
   background: #ffffff;
 }
 
+.tactic-item.urlhaus-match {
+  border-color: var(--scam-border);
+  background: var(--scam-bg);
+}
+
 .tactic-header {
   display: flex;
   flex-wrap: wrap;

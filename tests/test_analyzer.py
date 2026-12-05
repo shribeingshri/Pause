@@ -40,7 +40,7 @@ def test_evidence_phrases_are_exact_substrings_and_hallucinated_llm_quotes_are_s
         additional_advice=["Open your official HDFC app directly."],
     )
     with patch("app.analyzer.explain_with_llm", return_value=fake_llm):
-        res = analyze_message(req, use_llm=True)
+        res = analyze_message(req, use_llm=True, use_urlhaus=False)
 
     assert "THIS PHRASE IS INVENTED BY LLM" not in res.evidence_phrases
     for phrase in res.evidence_phrases:
@@ -54,7 +54,7 @@ def test_llm_failure_falls_back_cleanly_to_rules_and_ml():
         channel="sms",
     )
     with patch("app.analyzer.explain_with_llm", return_value=None):
-        res = analyze_message(req, use_llm=True)
+        res = analyze_message(req, use_llm=True, use_urlhaus=False)
 
     assert res.verdict == "likely_scam"
     assert res.analysis_mode == "rules+ml"

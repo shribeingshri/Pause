@@ -31,10 +31,18 @@ class Settings:
         self.artifacts_dir: Path = Path(os.getenv("ARTIFACTS_DIR", str(ROOT_DIR / "artifacts")))
         self.data_dir: Path = Path(os.getenv("DATA_DIR", str(ROOT_DIR / "data")))
         self.llm_timeout_seconds: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "8.0"))
+        self.urlhaus_auth_key: str = os.getenv("URLHAUS_AUTH_KEY", "").strip()
+        self.urlhaus_timeout_seconds: float = float(os.getenv("URLHAUS_TIMEOUT_SECONDS", "5.0"))
+        self.urlhaus_cache_ttl_seconds: int = int(os.getenv("URLHAUS_CACHE_TTL_SECONDS", "900"))
+        self.urlhaus_max_urls: int = int(os.getenv("URLHAUS_MAX_URLS", "5"))
 
     @property
     def llm_enabled(self) -> bool:
         return bool(self.gemini_api_key) and self.llm_provider.lower() == "gemini"
+
+    @property
+    def urlhaus_enabled(self) -> bool:
+        return bool(self.urlhaus_auth_key)
 
 
 @lru_cache(maxsize=1)

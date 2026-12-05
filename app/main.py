@@ -136,6 +136,7 @@ def create_app() -> FastAPI:
             status="ok",
             models_loaded=reg.loaded_status,
             llm_configured=settings.llm_enabled,
+            urlhaus_configured=settings.urlhaus_enabled,
             version=__version__,
         )
 

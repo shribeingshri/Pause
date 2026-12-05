@@ -59,6 +59,28 @@ class MLSignal(BaseModel):
     note: str
 
 
+class URLPayloadSummary(BaseModel):
+    filename: str | None = None
+    file_type: str | None = None
+    signature: str | None = None
+
+
+class URLIntelligenceItem(BaseModel):
+    url: str
+    hostname: str
+    match_status: Literal["match_found", "not_found", "invalid_url", "unavailable"]
+    threat_type: str | None = None
+    url_status: str | None = None
+    date_added: str | None = None
+    tags: list[str] = Field(default_factory=list)
+    blacklists: dict[str, str] = Field(default_factory=dict)
+    payloads: list[URLPayloadSummary] = Field(default_factory=list)
+    urlhaus_id: str | None = None
+    is_shortener: bool = False
+    message: str
+    source: Literal["URLhaus"] = "URLhaus"
+
+
 class AnalyzeResponse(BaseModel):
     verdict: VerdictType
     confidence: ConfidenceType
@@ -74,6 +96,7 @@ class AnalyzeResponse(BaseModel):
     whatsapp_share_url: str
     analysis_mode: str
     ml_signal: MLSignal
+    url_intelligence: list[URLIntelligenceItem] = Field(default_factory=list)
 
 
 class LLMExplanation(BaseModel):
@@ -111,4 +134,5 @@ class HealthResponse(BaseModel):
     status: Literal["ok"]
     models_loaded: dict[str, bool]
     llm_configured: bool
+    urlhaus_configured: bool = False
     version: str

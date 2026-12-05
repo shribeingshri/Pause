@@ -252,6 +252,66 @@ function renderResult(data, rawText) {
     });
   }
 
+  const urlIntelWrap = document.getElementById("url-intel-wrapper");
+  const urlIntelList = document.getElementById("url-intel-list");
+  if (urlIntelWrap && urlIntelList) {
+    urlIntelList.textContent = "";
+    const items = Array.isArray(data.url_intelligence) ? data.url_intelligence : [];
+    if (items.length === 0) {
+      urlIntelWrap.classList.add("hidden");
+    } else {
+      items.forEach((u) => {
+        const card = document.createElement("div");
+        card.className = u.match_status === "match_found" ? "tactic-item urlhaus-match" : "tactic-item";
+
+        const head = document.createElement("div");
+        head.className = "tactic-header";
+        const title = document.createElement("span");
+        title.className = "tactic-name";
+        title.textContent =
+          u.match_status === "match_found"
+            ? "URLhaus: MATCH FOUND"
+            : u.match_status === "not_found"
+              ? "URLhaus: Not found"
+              : "URLhaus: Lookup unavailable";
+        const srcBadge = document.createElement("span");
+        srcBadge.className = "badge";
+        srcBadge.textContent = `Source: ${u.source || "URLhaus"}`;
+        head.appendChild(title);
+        head.appendChild(srcBadge);
+
+        const urlLine = document.createElement("div");
+        urlLine.className = "tactic-phrase";
+        urlLine.textContent = u.url;
+
+        const msg = document.createElement("p");
+        msg.className = "tactic-desc";
+        msg.textContent = u.message;
+
+        card.appendChild(head);
+        card.appendChild(urlLine);
+        card.appendChild(msg);
+
+        const metaParts = [];
+        if (u.hostname) metaParts.push(`Host: ${u.hostname}`);
+        if (u.threat_type) metaParts.push(`Threat: ${u.threat_type}`);
+        if (u.url_status) metaParts.push(`Status: ${u.url_status}`);
+        if (u.date_added) metaParts.push(`Added: ${u.date_added}`);
+        if (Array.isArray(u.tags) && u.tags.length > 0) metaParts.push(`Tags: ${u.tags.join(", ")}`);
+        if (metaParts.length > 0) {
+          const metaEl = document.createElement("p");
+          metaEl.className = "tactic-desc";
+          metaEl.style.marginTop = "4px";
+          metaEl.textContent = metaParts.join(" · ");
+          card.appendChild(metaEl);
+        }
+
+        urlIntelList.appendChild(card);
+      });
+      urlIntelWrap.classList.remove("hidden");
+    }
+  }
+
   document.getElementById("safe-action-headline").textContent = data.safe_action.headline;
   const safeUl = document.getElementById("safe-steps-list");
   safeUl.textContent = "";

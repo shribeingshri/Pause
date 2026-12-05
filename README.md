@@ -220,7 +220,27 @@ See [`android/README.md`](android/README.md) for build and installation instruct
 
 ---
 
-## 10. Privacy, Security & Limitations
+## 10. URLhaus Threat Intelligence
+
+PAUSE integrates the official **abuse.ch URLhaus API** (`POST https://urlhaus-api.abuse.ch/v1/url/`) via [`app/services/urlhaus_service.py`](app/services/urlhaus_service.py) and [`app/url_extractor.py`](app/url_extractor.py) as an external malware-link intelligence layer alongside PAUSE's Rules Engine and ML models.
+
+- **What URLhaus does & detects**: Checks HTTP/HTTPS URLs extracted from plain-text messages and HTML email `<a href>` destinations against URLhaus's community feed of known **malware-distribution URLs** (returning threat type, URL status, date added, tags, blacklists, and payload metadata).
+- **How it contributes to PAUSE's verdict**:
+  - When URLhaus returns `ok` (`match_found`), PAUSE adds a high-severity `malware_url_urlhaus` indicator, elevates the verdict to `likely_scam`, and advises the user not to open or download anything from the link.
+  - When URLhaus returns `no_results`, PAUSE reports **"URL not found in URLhaus database."** — it **never** claims the URL is safe and never downgrades existing rules/ML warnings.
+  - Lookups are deduplicated and cached in memory (`URLHAUS_CACHE_TTL_SECONDS`, default `900` seconds) with strict request timeouts (`URLHAUS_TIMEOUT_SECONDS`, default `5.0` seconds).
+- **How to obtain an Auth-Key & configure `.env`**:
+  1. Register for a free Community Auth-Key at https://auth.abuse.ch/ (URLhaus API documentation: https://urlhaus-api.abuse.ch/).
+  2. Copy `.env.example` to `.env` (gitignored) and set:
+     ```env
+     URLHAUS_AUTH_KEY=your_auth_key_here
+     ```
+  3. The key stays strictly on the backend and is never sent to browsers, extensions, or logs.
+- **Limitations**: URLhaus specializes in malware-distribution URLs rather than all social-engineering or credential-phishing domains. A URL not listed in URLhaus can still be a phishing scam, which is why PAUSE combines URLhaus with its ML classifiers and 14 manipulation-tactic rules.
+
+---
+
+## 11. Privacy, Security & Limitations
 
 - **Privacy**: User messages are processed in memory and never logged or stored permanently. If `GEMINI_API_KEY` is configured, message text (up to 2,500 chars) is sent to Google Gemini for explanation only; without the key, zero data leaves the server. The browser Rescue complaint generator runs 100% locally in the browser.
 - **WhatsApp Scope**: WhatsApp Web protection works strictly on **user-selected text** via the Chrome extension context menu—PAUSE never monitors or scrapes a user's WhatsApp inbox.

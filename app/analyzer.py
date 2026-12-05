@@ -12,8 +12,12 @@ from app.schemas import (
     MLSignal,
     SafeAction,
     StageType,
+    TacticMatch,
+    URLIntelligenceItem,
     VerdictType,
 )
+from app.services.urlhaus_service import check_urls_with_urlhaus
+from app.url_extractor import extract_urls
 from app.utils import build_whatsapp_link, filter_exact_substrings
 
 SCAM_TYPE_LABELS = {
@@ -221,18 +225,55 @@ def analyze_message(
     req: AnalyzeRequest,
     registry: ModelRegistry | None = None,
     use_llm: bool = True,
+    use_urlhaus: bool = True,
 ) -> AnalyzeResponse:
-    """Run the 3-layer PAUSE risk engine and return a validated AnalyzeResponse."""
+    """Run the PAUSE risk engine (URLhaus + Rules + ML + optional LLM) and return AnalyzeResponse."""
     reg = registry if registry is not None else get_model_registry()
 
+    # 1. Extract URLs and optionally query URLhaus Threat Intelligence
+    extracted_urls = extract_urls(req.text)
+    url_intel: list[URLIntelligenceItem] = (
+        check_urls_with_urlhaus(extracted_urls) if (use_urlhaus and extracted_urls) else []
+    )
+    urlhaus_matches = [item for item in url_intel if item.match_status == "match_found"]
+
+    # 2. Run existing rules engine and ML classifier
     rules_res = analyze_rules(req.text, channel=req.channel, sender=req.sender)
     ml_signal = reg.predict(req.text, channel=req.channel)
     verdict, confidence = _determine_verdict(rules_res, ml_signal)
+
+    # 3. Combine URLhaus match as a high-severity threat indicator (never downgrading on not_found)
+    combined_tactics = list(rules_res.tactics)
+    matched_phrases = list(rules_res.matched_phrases)
+    if urlhaus_matches:
+        verdict = "likely_scam"
+        confidence = "high"
+        first_match = urlhaus_matches[0]
+        raw_match = next((u.raw_match for u in extracted_urls if u.url == first_match.url), first_match.url)
+        phrase = raw_match if raw_match in req.text else first_match.url
+        combined_tactics.insert(
+            0,
+            TacticMatch(
+                id="malware_url_urlhaus",
+                label="Known Malware-Distribution URL (URLhaus)",
+                matched_phrase=phrase,
+                explanation=(
+                    f"URLhaus threat intelligence matched this URL as {first_match.threat_type or 'malware_download'}. "
+                    "Do not open the link or download anything from it."
+                ),
+                severity="high",
+            ),
+        )
+        if phrase not in matched_phrases:
+            matched_phrases.insert(0, phrase)
+
     stage = _determine_stage(rules_res, verdict)
 
     # Resolve scam_type cleanly
     if verdict == "looks_ok":
         scam_type = "legit"
+    elif urlhaus_matches:
+        scam_type = "malware_distribution"
     elif rules_res.inferred_scam_type and rules_res.inferred_scam_type != "general_scam_spam":
         scam_type = rules_res.inferred_scam_type
     elif ml_signal.predicted_category:
@@ -243,14 +284,31 @@ def analyze_message(
         scam_type = "general_scam_spam"
 
     headline, summary, safe_action, do_not, share_msg = _build_guidance(verdict, scam_type, rules_res)
-    evidence_phrases = filter_exact_substrings(rules_res.matched_phrases, req.text)
+    if urlhaus_matches:
+        headline = "High risk: Known malware-distribution link detected."
+        summary = (
+            "URLhaus threat intelligence identified a link in this message as a known malware-distribution URL. "
+            "Do not open it or download any files."
+        )
+        safe_action = SafeAction(
+            headline="Do not open this link or download any files from it.",
+            steps=[
+                "Delete or ignore this message immediately—do not tap the link.",
+                "If you already opened the link or downloaded a file, delete the file, turn off mobile data/Wi-Fi briefly, and run a security scan.",
+                "Warn the sender through another trusted channel if their account may be compromised.",
+            ],
+        )
+
+    evidence_phrases = filter_exact_substrings(matched_phrases, req.text)
 
     mode_parts = ["rules"]
     if ml_signal.predicted_class != "unavailable":
         mode_parts.append("ml")
+    if url_intel:
+        mode_parts.append("urlhaus")
 
     if use_llm:
-        llm_res = explain_with_llm(req.text, verdict=verdict, tactics=rules_res.tactics, ml_signal=ml_signal)
+        llm_res = explain_with_llm(req.text, verdict=verdict, tactics=combined_tactics, ml_signal=ml_signal)
         if llm_res is not None:
             mode_parts.append("llm")
             summary = llm_res.summary
@@ -266,7 +324,7 @@ def analyze_message(
         summary=summary,
         scam_type=scam_type,
         stage=stage,
-        tactics=rules_res.tactics,
+        tactics=combined_tactics,
         evidence_phrases=evidence_phrases,
         safe_action=safe_action,
         do_not=do_not,
@@ -274,4 +332,5 @@ def analyze_message(
         whatsapp_share_url=build_whatsapp_link(share_msg),
         analysis_mode="+".join(mode_parts),
         ml_signal=ml_signal,
+        url_intelligence=url_intel,
     )
