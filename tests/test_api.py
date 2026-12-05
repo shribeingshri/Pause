@@ -27,10 +27,14 @@ def test_examples_and_pages():
     assert ex.status_code == 200
     assert len(ex.json()) >= 8
 
-    for page in ("/", "/privacy", "/eval"):
+    for page in ("/", "/privacy", "/eval", "/install"):
         r = client.get(page)
         assert r.status_code == 200
         assert "text/html" in r.headers["content-type"]
+
+    zip_resp = client.get("/static/downloads/pause-chrome-extension.zip")
+    assert zip_resp.status_code == 200
+    assert len(zip_resp.content) > 1000
 
     ev = client.get("/api/eval")
     assert ev.status_code == 200

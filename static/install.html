@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Install PAUSE for Gmail — PAUSE</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">||</span>
+        <div>
+          <h1 class="brand-title">Pause</h1>
+          <p class="brand-sub">Spot it. Stop it. Before it costs anything.</p>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/" class="nav-link">Check a Message</a>
+        <a href="/#rescue-section" class="nav-link nav-link-rescue">I already paid or shared something</a>
+        <a href="/eval" class="nav-link">Model Evaluation</a>
+        <a href="/privacy" class="nav-link">Privacy</a>
+        <a href="/install" class="nav-link nav-link-chrome active">Add to Chrome</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card gmail-hero-card">
+      <div class="status-pill-row">
+        <span class="dev-badge" id="dist-badge">Developer Unpacked Build · v1.2.0</span>
+        <span class="muted-note" id="dist-note">Chrome Web Store publishing pending — install directly in ~2 minutes.</span>
+      </div>
+      <h2 class="card-title" style="font-size:1.65rem; margin-top:10px;">Install PAUSE for Gmail</h2>
+      <p class="card-subtitle" style="margin-bottom:16px;">
+        Don't copy and paste suspicious emails anymore. Add PAUSE to Chrome and let it analyse emails directly inside Gmail.
+      </p>
+      <div class="actions-row">
+        <a id="primary-download-btn" href="/static/downloads/pause-chrome-extension.zip" download="pause-chrome-extension.zip" class="btn btn-primary">
+          Download Extension Package (.zip)
+        </a>
+        <a href="/" class="btn btn-secondary">Back to Web Checker</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="steps-heading">
+      <h2 id="steps-heading" class="card-title">7 simple steps to get protected</h2>
+      <p class="card-subtitle">No coding tools needed. Follow these steps in Google Chrome.</p>
+
+      <div class="install-steps-grid">
+        <article class="install-step-card">
+          <div class="step-header">
+            <span class="step-badge">STEP 1</span>
+            <h3>Download PAUSE</h3>
+          </div>
+          <p>Download the packaged developer ZIP file and unzip it into a folder on your computer.</p>
+          <div class="step-visual">
+            <a id="step1-download-link" href="/static/downloads/pause-chrome-extension.zip" download="pause-chrome-extension.zip" class="btn btn-primary btn-sm">
+              Download pause-chrome-extension.zip
+            </a>
+          </div>
+        </article>
+
+        <article class="install-step-card">
+          <div class="step-header">
+            <span class="step-badge">STEP 2</span>
+            <h3>Open Chrome Extensions</h3>
+          </div>
+          <p>Open a new tab in Google Chrome and go to the extensions page:</p>
+          <div class="step-visual step-code-row">
+            <code id="chrome-ext-url">chrome://extensions/</code>
+            <button type="button" class="btn btn-secondary btn-sm" id="copy-ext-url-btn">Copy</button>
+            <span id="copy-ext-status" class="status-toast" aria-live="polite"></span>
+          </div>
+        </article>
+
+        <article class="install-step-card">
+          <div class="step-header">
+            <span class="step-badge">STEP 3</span>
+            <h3>Enable Developer Mode</h3>
+          </div>
+          <p>Look at the top-right corner of <code>chrome://extensions/</code> and switch <strong>Developer mode</strong> ON.</p>
+          <div class="step-visual" aria-hidden="true">
+            <div class="mock-toggle-bar">
+              <span>Developer mode</span>
+              <span class="mock-switch-on"><span></span></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="install-step-card">
+          <div class="step-header">
+            <span class="step-badge">STEP 4</span>
+            <h3>Load PAUSE</h3>
+          </div>
+          <p>Click <strong>Load unpacked</strong> in the top-left corner and choose the unzipped <code>pause-extension</code> folder.</p>
+          <div class="step-visual" aria-hidden="true">
+            <span class="mock-chrome-btn">Load unpacked</span>
+            <span class="mock-arrow">&#8594;</span>
+            <span class="mock-folder">pause-extension/</span>
+          </div>
+        </article>
+
+        <article class="install-step-card">
+          <div class="step-header">
+            <span class="step-badge">STEP 5</span>
+            <h3>Open Gmail</h3>
+          </div>
+          <p>Visit <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">https://mail.google.com/</a> and sign in to your Gmail account.</p>
+          <div class="step-visual">
+            <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Gmail</a>
+          </div>
+        </article>
+
+        <article class="install-step-card">
+          <div class="step-header">
+            <span class="step-badge">STEP 6</span>
+            <h3>Enable PAUSE</h3>
+          </div>
+          <p>Click the PAUSE icon in Chrome's toolbar, click <strong>Allow access</strong> (or check Settings if using your own server URL), confirm Gmail protection is <strong>ON</strong>, and open an email.</p>
+          <div class="step-visual" aria-hidden="true">
+            <span class="mock-pause-pill">|| PAUSE · Auto-check: ON</span>
+          </div>
+        </article>
+
+        <article class="install-step-card install-step-wide">
+          <div class="step-header">
+            <span class="step-badge step-badge-green">STEP 7</span>
+            <h3>Stay protected</h3>
+          </div>
+          <p>PAUSE automatically analyses the opened email and displays its verdict directly inside Gmail—no copying or pasting required. Switching to another email checks the new email automatically.</p>
+          <div class="step-visual" aria-hidden="true">
+            <span class="mock-verdict-chip">HIGH RISK · Suspicious link &amp; OTP hook detected</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="install-privacy-heading">
+      <h2 id="install-privacy-heading" class="card-title">Before you install — how PAUSE protects your privacy</h2>
+      <ul class="privacy-check-list">
+        <li>PAUSE only analyses email content when Gmail protection is enabled.</li>
+        <li>It analyses the currently opened email only—never your entire inbox list.</li>
+        <li>It does not send attachments or full thread history for analysis.</li>
+        <li>You can turn protection OFF anytime directly inside Gmail or Extension Settings.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    PAUSE — Built for Fraud Shield ·
+    <a href="/">Web Checker</a> ·
+    <a href="/install">Add to Chrome</a> ·
+    <a href="/privacy">Privacy Policy</a> ·
+    <a href="/eval">Model Evaluation</a>
+  </footer>
+
+  <script src="/static/install.js"></script>
+</body>
+</html>

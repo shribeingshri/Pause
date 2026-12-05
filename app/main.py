@@ -178,6 +178,10 @@ def create_app() -> FastAPI:
     def serve_eval():
         return _serve_static_html("eval.html")
 
+    @app.get("/install", include_in_schema=False)
+    def serve_install():
+        return _serve_static_html("install.html")
+
     return app
 
 
