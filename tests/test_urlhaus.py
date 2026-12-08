@@ -170,6 +170,7 @@ def test_api_analyze_integrates_urlhaus_match_and_elevates_verdict():
             json={
                 "text": "Hi, please see the file here: http://evil-drop.example/invoice.exe",
                 "channel": "whatsapp",
+                "allow_url_reputation": True,
             },
         )
 

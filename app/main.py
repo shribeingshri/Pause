@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
@@ -110,10 +110,11 @@ async def lifespan(_app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    settings.validate_production_security()
     app = FastAPI(
         title="PAUSE — AI-Powered Scam Detection API",
         version=__version__,
-        description="Hybrid scam manipulation detector (Rules + ML + optional Gemini explanation).",
+        description="Hybrid scam manipulation detector (Rules + ML + optional URLhaus + optional Gemini explanation).",
         lifespan=lifespan,
     )
 
@@ -128,6 +129,22 @@ def create_app() -> FastAPI:
 
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    @app.get("/healthz/live")
+    def healthz_live() -> dict[str, str]:
+        """Liveness probe: confirms the FastAPI process is running."""
+        return {"status": "alive", "version": __version__}
+
+    @app.get("/healthz/ready")
+    def healthz_ready():
+        """Readiness probe: confirms core ML models are initialized without exposing secrets."""
+        reg = get_model_registry()
+        models = reg.loaded_status
+        ready = bool(models.get("sms_classifier"))
+        payload = {"status": "ready" if ready else "not_ready", "models_loaded": models, "version": __version__}
+        if not ready:
+            return JSONResponse(status_code=503, content=payload)
+        return payload
 
     @app.get("/healthz", response_model=HealthResponse)
     def healthz() -> HealthResponse:

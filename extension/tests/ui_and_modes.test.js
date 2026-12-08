@@ -148,7 +148,7 @@ test("Gmail controller initializes, auto-analyses opened emails with deduplicati
   `;
   await ctrl.syncGmailState();
   assert.equal(sentMessages.length, 2);
-  assert.match(dock.textContent, /LOOKS OK/);
+  assert.match(dock.textContent, /NO STRONG SCAM SIGNALS FOUND/);
 
   // 4. Toggle Auto-check OFF inside Gmail -> opening Email 3 does NOT auto-send
   host.shadowRoot.getElementById("pause-gmail-toggle-btn").click();

@@ -38,19 +38,21 @@
         sender name, or phone numbers to application logs or a database.
       </p>
 
-      <h3>2. Optional AI Explanation Layer (Gemini)</h3>
+      <h3>2. Explicit Consent for Optional External Services (Gemini &amp; URLhaus)</h3>
       <p>
-        PAUSE's primary detection runs locally on the backend server using our Rules Engine and trained Scikit-Learn ML models.
-        If the server operator has configured <code>GEMINI_API_KEY</code>, the message text (capped at 2,500 characters) is also
-        sent to Google's Gemini API solely to generate a plain-language explanation. When <code>GEMINI_API_KEY</code> is not set,
-        no message data leaves the PAUSE server.
+        PAUSE's core detection runs 100% locally on the backend server using our Rules Engine and trained Scikit-Learn ML models.
+        External services are <strong>OFF by default</strong> and require your explicit per-request consent:
       </p>
+      <ul>
+        <li><strong>Google Gemini (Optional):</strong> Only when you explicitly opt in (and <code>GEMINI_API_KEY</code> is configured on the server), message text (capped at 2,500 characters) is sent to Google Gemini solely to generate a plain-language explanation.</li>
+        <li><strong>abuse.ch URLhaus (Optional):</strong> Only when you explicitly opt in (and <code>URLHAUS_AUTH_KEY</code> is configured), extracted HTTP/HTTPS URLs (never your message text) are checked against URLhaus for known malware links.</li>
+      </ul>
 
       <h3>3. Chrome Extension Privacy</h3>
       <ul>
-        <li>PAUSE never scrapes entire web pages or reads your WhatsApp inbox automatically.</li>
-        <li>Text is sent to the backend <strong>only</strong> when you explicitly select text and click <em>Check with PAUSE</em>, or paste it into the popup.</li>
-        <li>Your configured backend URL is stored locally in Chrome storage.</li>
+        <li><strong>WhatsApp Web:</strong> PAUSE mode starts <strong>OFF</strong>. Text is sent only when you turn it ON and click a message, or explicitly opt in to incoming-message checks in Settings.</li>
+        <li><strong>Gmail Web:</strong> Analyses only the individual email you open (never your entire inbox list or attachments), and can be turned OFF anytime inside Gmail or Extension Settings.</li>
+        <li>Your configured backend URL and consent preferences are stored locally in Chrome storage.</li>
       </ul>
 
       <h3>4. Complaint Summary Generator</h3>

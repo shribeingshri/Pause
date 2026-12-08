@@ -76,9 +76,9 @@ def _strip_wrapping_punctuation(candidate: str) -> str:
     return s
 
 
-def _normalize_for_lookup(raw_candidate: str) -> ExtractedURL | None:
+def _normalize_for_lookup(raw_candidate: str, max_url_length: int = 2048) -> ExtractedURL | None:
     cleaned = _strip_wrapping_punctuation(raw_candidate)
-    if not cleaned:
+    if not cleaned or len(cleaned) > max_url_length:
         return None
 
     lookup_url = cleaned
@@ -116,7 +116,7 @@ def _normalize_for_lookup(raw_candidate: str) -> ExtractedURL | None:
     )
 
 
-def extract_urls(text: str, max_urls: int = 10) -> list[ExtractedURL]:
+def extract_urls(text: str, max_urls: int = 10, max_url_length: int = 2048) -> list[ExtractedURL]:
     """Extract deduplicated HTTP/HTTPS URLs from plain text and HTML anchor hrefs.
 
     Preserves the actual lookup URL without visiting or modifying its path/query.
@@ -143,7 +143,7 @@ def extract_urls(text: str, max_urls: int = 10) -> list[ExtractedURL]:
     seen_keys: set[str] = set()
 
     for cand in raw_candidates:
-        parsed = _normalize_for_lookup(cand)
+        parsed = _normalize_for_lookup(cand, max_url_length=max_url_length)
         if parsed is None:
             continue
         # Deduplicate using case-insensitive scheme+host + exact path/query

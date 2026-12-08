@@ -32,14 +32,21 @@ def test_legitimate_otp_warning_returns_looks_ok():
 
 
 def test_evidence_phrases_are_exact_substrings_and_hallucinated_llm_quotes_are_stripped():
+    from app.config import Settings
+
     text = "HDFC Alert: Your KYC has expired. Click http://hdfc-kyc-update.xyz and enter your OTP."
-    req = AnalyzeRequest(text=text, channel="whatsapp")
+    req = AnalyzeRequest(text=text, channel="whatsapp", allow_external_ai=True)
     fake_llm = LLMExplanation(
         summary="This asks for your OTP via a non-official .xyz link.",
         quoted_phrases=["http://hdfc-kyc-update.xyz", "THIS PHRASE IS INVENTED BY LLM"],
         additional_advice=["Open your official HDFC app directly."],
     )
-    with patch("app.analyzer.explain_with_llm", return_value=fake_llm):
+    fake_settings = Settings()
+    fake_settings.gemini_api_key = "dummy-test-key"
+    fake_settings.llm_provider = "gemini"
+    with patch("app.analyzer.get_settings", return_value=fake_settings), patch(
+        "app.analyzer.explain_with_llm", return_value=fake_llm
+    ):
         res = analyze_message(req, use_llm=True, use_urlhaus=False)
 
     assert "THIS PHRASE IS INVENTED BY LLM" not in res.evidence_phrases

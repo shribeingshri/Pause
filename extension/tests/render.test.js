@@ -12,7 +12,7 @@ test("renderVerdictCard displays all 4 verdict states with icon, label, and safe
   const cases = [
     ["likely_scam", "HIGH RISK"],
     ["be_careful", "BE CAREFUL"],
-    ["looks_ok", "LOOKS OK"],
+    ["looks_ok", "NO STRONG SCAM SIGNALS FOUND"],
     ["not_sure", "NOT SURE"],
   ];
 

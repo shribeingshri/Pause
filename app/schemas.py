@@ -17,6 +17,14 @@ class AnalyzeRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=6000, description="Suspicious message or transcript text")
     channel: ChannelType = Field(default="whatsapp", description="Where the message was received")
     sender: str | None = Field(default=None, max_length=160, description="Optional sender name/number")
+    allow_external_ai: bool = Field(
+        default=False,
+        description="Explicit user consent to send text to external Gemini AI for plain-language explanation",
+    )
+    allow_url_reputation: bool = Field(
+        default=False,
+        description="Explicit user consent to send extracted URLs to external URLhaus reputation lookup",
+    )
 
     @field_validator("text")
     @classmethod
@@ -81,6 +89,9 @@ class URLIntelligenceItem(BaseModel):
     source: Literal["URLhaus"] = "URLhaus"
 
 
+URLStatusSummaryType = Literal["confirmed_malicious", "suspicious", "unknown_unverified", "none"]
+
+
 class AnalyzeResponse(BaseModel):
     verdict: VerdictType
     confidence: ConfidenceType
@@ -97,6 +108,13 @@ class AnalyzeResponse(BaseModel):
     analysis_mode: str
     ml_signal: MLSignal
     url_intelligence: list[URLIntelligenceItem] = Field(default_factory=list)
+    url_status_summary: URLStatusSummaryType = "none"
+    what_this_does_not_prove: str = (
+        "Automated checks cannot guarantee a message is safe. Always verify payment requests, "
+        "unexpected links, and account warnings through official apps or websites."
+    )
+    detected_language: str = "en"
+    external_services_used: list[str] = Field(default_factory=list)
 
 
 class LLMExplanation(BaseModel):

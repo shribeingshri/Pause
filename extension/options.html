@@ -53,6 +53,24 @@
       <p class="muted" style="margin:6px 0 0;">
         Default is OFF. When enabled, PAUSE checks newly arriving incoming messages in the currently open chat and shows a warning if suspicious. It never scans your chat list, contact names, phone numbers, or chat history.
       </p>
+
+      <hr style="border:none; border-top:1px solid #dce3ee; margin:14px 0;">
+      <label style="display:flex; align-items:center; gap:10px; cursor:pointer; min-height:44px;">
+        <input type="checkbox" id="allow-url-reputation" style="width:20px; height:20px; min-height:20px;">
+        <span>External URL Reputation Lookup (abuse.ch URLhaus)</span>
+      </label>
+      <p class="muted" style="margin:6px 0 0;">
+        Default is OFF. When enabled, extracted URLs are sent to URLhaus to check for known malware links. Message text is not sent to URLhaus.
+      </p>
+
+      <hr style="border:none; border-top:1px solid #dce3ee; margin:14px 0;">
+      <label style="display:flex; align-items:center; gap:10px; cursor:pointer; min-height:44px;">
+        <input type="checkbox" id="allow-external-ai" style="width:20px; height:20px; min-height:20px;">
+        <span>External AI Explanation (Google Gemini)</span>
+      </label>
+      <p class="muted" style="margin:6px 0 0;">
+        Default is OFF. Core scam detection runs locally without external AI. When enabled (and configured on your server), message text (up to 2,500 chars) is sent to Google Gemini for plain-language explanations.
+      </p>
     </section>
 
     <section class="card" aria-labelledby="privacy-heading">

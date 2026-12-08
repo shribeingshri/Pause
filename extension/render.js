@@ -30,9 +30,9 @@
       className: "verdict-warn",
     },
     looks_ok: {
-      badge: "LOOKS OK",
+      badge: "NO STRONG SCAM SIGNALS FOUND",
       icon: "\u2713",
-      defaultHeadline: "No obvious scam signs found.",
+      defaultHeadline: "No strong scam signals found. Verify unexpected requests directly.",
       className: "verdict-ok",
     },
     not_sure: {

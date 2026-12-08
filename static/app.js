@@ -13,9 +13,9 @@ const SCAM_TYPE_DISPLAY = {
 };
 
 const VERDICT_DISPLAY = {
-  likely_scam: "Likely Scam",
+  likely_scam: "Scam Detected",
   be_careful: "Be Careful",
-  looks_ok: "Looks OK",
+  looks_ok: "No Strong Scam Signals Found",
   not_sure: "Not Sure",
 };
 
@@ -135,11 +135,20 @@ function setupForm() {
     submitBtn.disabled = true;
     submitBtn.textContent = "Checking...";
 
+    const allowUrlhaus = Boolean(document.getElementById("consent-urlhaus")?.checked);
+    const allowGemini = Boolean(document.getElementById("consent-gemini")?.checked);
+
     try {
       const resp = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, channel, sender: sender || null }),
+        body: JSON.stringify({
+          text,
+          channel,
+          sender: sender || null,
+          allow_url_reputation: allowUrlhaus,
+          allow_external_ai: allowGemini,
+        }),
       });
       if (!resp.ok) {
         const errData = await resp.json().catch(() => ({}));
@@ -209,6 +218,10 @@ function renderResult(data, rawText) {
 
   document.getElementById("result-headline").textContent = data.headline;
   document.getElementById("result-summary").textContent = data.summary;
+  const dnpEl = document.getElementById("result-does-not-prove");
+  if (dnpEl) {
+    dnpEl.textContent = data.what_this_does_not_prove || "";
+  }
   document.getElementById("scam-type-label").textContent = SCAM_TYPE_DISPLAY[data.scam_type] || data.scam_type;
   document.getElementById("stage-label").textContent = data.stage;
 

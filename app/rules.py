@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from app.language import strip_zero_width
 from app.schemas import ChannelType, SeverityType, TacticMatch
 
 PROTECTIVE_WARNING_RE = re.compile(
@@ -251,23 +252,24 @@ def _check_identity_channel_mismatch(text: str, channel: ChannelType, sender: st
 
 
 def analyze_rules(text: str, channel: ChannelType = "whatsapp", sender: str | None = None) -> RulesResult:
-    """Run all manipulation-tactic rules against untrusted input text."""
+    """Run all manipulation-tactic rules against untrusted input text (handling zero-width obfuscation)."""
+    scan_text = strip_zero_width(text)
     tactics: list[TacticMatch] = []
     seen_ids: set[str] = set()
 
-    has_protective_warning = bool(PROTECTIVE_WARNING_RE.search(text))
-    has_legit_tx = bool(LEGIT_TRANSACTION_RE.search(text))
-    has_phishing_action = bool(PHISHING_ACTION_RE.search(text))
+    has_protective_warning = bool(PROTECTIVE_WARNING_RE.search(scan_text))
+    has_legit_tx = bool(LEGIT_TRANSACTION_RE.search(scan_text))
+    has_phishing_action = bool(PHISHING_ACTION_RE.search(scan_text))
 
     # 1. Special handling for credential_request vs protective warning
-    cred_phrase = _find_credential_request_match(text)
+    cred_phrase = _find_credential_request_match(scan_text)
     if cred_phrase:
         seen_ids.add("credential_request")
         tactics.append(
             TacticMatch(
                 id="credential_request",
                 label="OTP, PIN, or Credential Request",
-                matched_phrase=cred_phrase,
+                matched_phrase=cred_phrase if cred_phrase in text else "",
                 explanation="Asks you to share, enter, or send an OTP, PIN, password, CVV, or ID details. Legitimate banks and services never ask for these.",
                 severity="high",
             )
@@ -278,16 +280,16 @@ def analyze_rules(text: str, channel: ChannelType = "whatsapp", sender: str | No
         if spec.tactic_id in seen_ids:
             continue
         for pat in spec.patterns:
-            m = pat.search(text)
+            m = pat.search(scan_text)
             if not m:
                 continue
             phrase = m.group(0).strip()
-            if not phrase or phrase not in text:
+            if not phrase:
                 continue
             if spec.tactic_id == "link_or_download" and TRUSTED_OFFICIAL_DOMAINS_RE.search(phrase):
                 continue
             if spec.tactic_id == "urgency_deadline" and has_protective_warning and not has_phishing_action and re.search(
-                r"if\s+you\s+did\s+not\s+initiate.*immediately", text, re.IGNORECASE
+                r"if\s+you\s+did\s+not\s+initiate.*immediately", scan_text, re.IGNORECASE
             ):
                 continue
             seen_ids.add(spec.tactic_id)
@@ -295,7 +297,7 @@ def analyze_rules(text: str, channel: ChannelType = "whatsapp", sender: str | No
                 TacticMatch(
                     id=spec.tactic_id,
                     label=spec.label,
-                    matched_phrase=phrase,
+                    matched_phrase=phrase if phrase in text else "",
                     explanation=spec.explanation,
                     severity=spec.severity,
                 )
@@ -303,14 +305,14 @@ def analyze_rules(text: str, channel: ChannelType = "whatsapp", sender: str | No
             break
 
     # 3. Check identity_channel_mismatch
-    mismatch_phrase = _check_identity_channel_mismatch(text, channel, sender)
+    mismatch_phrase = _check_identity_channel_mismatch(scan_text, channel, sender)
     if mismatch_phrase and "identity_channel_mismatch" not in seen_ids:
         seen_ids.add("identity_channel_mismatch")
         tactics.append(
             TacticMatch(
                 id="identity_channel_mismatch",
                 label="Official Identity on Unofficial Channel",
-                matched_phrase=mismatch_phrase,
+                matched_phrase=mismatch_phrase if mismatch_phrase in text else "",
                 explanation="Claims to be a bank, government agency, or courier via an unverified personal channel or sender.",
                 severity="medium",
             )
@@ -318,7 +320,7 @@ def analyze_rules(text: str, channel: ChannelType = "whatsapp", sender: str | No
 
     matched_phrases = []
     for t in tactics:
-        if t.matched_phrase not in matched_phrases:
+        if t.matched_phrase and t.matched_phrase not in matched_phrases:
             matched_phrases.append(t.matched_phrase)
 
     legit_warning_detected = (has_protective_warning or has_legit_tx) and len(tactics) == 0 and not has_phishing_action
@@ -328,7 +330,7 @@ def analyze_rules(text: str, channel: ChannelType = "whatsapp", sender: str | No
     rule_score = min(1.0, round(raw_score, 4))
     has_high = any(t.severity == "high" for t in tactics)
 
-    inferred_type = _infer_scam_type_from_tactics(seen_ids, text)
+    inferred_type = _infer_scam_type_from_tactics(seen_ids, scan_text)
 
     return RulesResult(
         tactics=tactics,

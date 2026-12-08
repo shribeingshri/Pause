@@ -136,6 +136,7 @@ def test_whatsapp_simulator_urlhaus_match_and_no_result_states():
                 "text": "Download scholarship form at http://pm-scholarship-verify.xyz",
                 "channel": "whatsapp",
                 "sender": "+91-90154-88210",
+                "allow_url_reputation": True,
             },
         )
     assert r_match.status_code == 200
@@ -158,6 +159,7 @@ def test_whatsapp_simulator_urlhaus_match_and_no_result_states():
             json={
                 "text": "Check portal https://unknown-portal-check.org/apply",
                 "channel": "whatsapp",
+                "allow_url_reputation": True,
             },
         )
     assert r_not_found.status_code == 200

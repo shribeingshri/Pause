@@ -82,7 +82,12 @@ test("performAnalyze calls /api/analyze and stores only verdict (never raw text)
 
   assert.equal(res.ok, true);
   assert.equal(fetchedUrl, "http://localhost:8000/api/analyze");
-  assert.deepEqual(fetchedBody, { text: "Share your OTP now", channel: "whatsapp" });
+  assert.deepEqual(fetchedBody, {
+    text: "Share your OTP now",
+    channel: "whatsapp",
+    allow_external_ai: false,
+    allow_url_reputation: false,
+  });
   assert.equal(savedSessions.length, 1);
   assert.equal(savedSessions[0].pauseLatestVerdict.status, "done");
   assert.equal("text" in savedSessions[0].pauseLatestVerdict, false);

@@ -1,0 +1,1316 @@
+{
+  "generated_at": "2026-12-07T18:37:22.144043+00:00",
+  "note": "Offline evaluation (use_llm=False, use_urlhaus=False). Synthetic benchmark and held-out dataset results are reported separately.",
+  "group_split_verification": {
+    "total_records": 42,
+    "total_campaign_groups": 33,
+    "train_split_rows": 29,
+    "test_split_rows": 13,
+    "campaign_group_overlap": 0
+  },
+  "curated_synthetic_benchmark": {
+    "provenance": "pause_benchmark_v1_synthetic (100% synthetic, zero PII)",
+    "overall": {
+      "total": 42,
+      "decided": 33,
+      "not_sure": 9,
+      "not_sure_breakdown": {
+        "scam": 4,
+        "legit": 5
+      },
+      "accuracy": 0.9394,
+      "accuracy_wilson_95_ci": [
+        0.8039,
+        0.9832
+      ],
+      "precision": 0.9167,
+      "recall": 1.0,
+      "scam_detection_recall": 1.0,
+      "scam_recall_wilson_95_ci": [
+        0.8513,
+        1.0
+      ],
+      "f1": 0.9565,
+      "fpr": 0.1818,
+      "fnr": 0.0,
+      "legitimate_acceptance_rate": 0.8182,
+      "confusion_matrix": {
+        "tn": 9,
+        "fp": 2,
+        "fn": 0,
+        "tp": 22
+      }
+    },
+    "by_scam_category": {
+      "banking_upi_fraud": {
+        "total": 3,
+        "decided": 3,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 3
+        }
+      },
+      "fake_delivery": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "fake_job": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "impersonation": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "investment_financial": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "legit_banking": {
+        "total": 3,
+        "decided": 3,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 0.6667,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.3333,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.6667,
+        "confusion_matrix": {
+          "tn": 2,
+          "fp": 1,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "legit_customer_support": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 2,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "legit_delivery": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 2,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "legit_personal": {
+        "total": 7,
+        "decided": 2,
+        "not_sure": 5,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 5
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 2,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "legit_promotional": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 0.5,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.5,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.5,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 1,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "malicious_suspicious_url": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "otp_scam": {
+        "total": 8,
+        "decided": 4,
+        "not_sure": 4,
+        "not_sure_breakdown": {
+          "scam": 4,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 4
+        }
+      },
+      "phishing": {
+        "total": 3,
+        "decided": 3,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 3
+        }
+      },
+      "romance_social_engineering": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      }
+    },
+    "by_language": {
+      "bn": {
+        "total": 2,
+        "decided": 0,
+        "not_sure": 2,
+        "not_sure_breakdown": {
+          "scam": 1,
+          "legit": 1
+        },
+        "accuracy": 0.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "en": {
+        "total": 29,
+        "decided": 29,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 0.931,
+        "accuracy_wilson_95_ci": [
+          0.7804,
+          0.9809
+        ],
+        "precision": 0.9048,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.8318,
+          1.0
+        ],
+        "f1": 0.95,
+        "fpr": 0.2,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.8,
+        "confusion_matrix": {
+          "tn": 8,
+          "fp": 2,
+          "fn": 0,
+          "tp": 19
+        }
+      },
+      "hi": {
+        "total": 2,
+        "decided": 1,
+        "not_sure": 1,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 1
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        }
+      },
+      "hi-Latn": {
+        "total": 3,
+        "decided": 3,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "mr": {
+        "total": 2,
+        "decided": 0,
+        "not_sure": 2,
+        "not_sure_breakdown": {
+          "scam": 1,
+          "legit": 1
+        },
+        "accuracy": 0.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "ta": {
+        "total": 2,
+        "decided": 0,
+        "not_sure": 2,
+        "not_sure_breakdown": {
+          "scam": 1,
+          "legit": 1
+        },
+        "accuracy": 0.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "te": {
+        "total": 2,
+        "decided": 0,
+        "not_sure": 2,
+        "not_sure_breakdown": {
+          "scam": 1,
+          "legit": 1
+        },
+        "accuracy": 0.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        }
+      }
+    },
+    "by_channel": {
+      "email": {
+        "total": 5,
+        "decided": 5,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 0.8,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.75,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.8571,
+        "fpr": 0.5,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.5,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 1,
+          "fn": 0,
+          "tp": 3
+        }
+      },
+      "phone_call": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "sms": {
+        "total": 14,
+        "decided": 11,
+        "not_sure": 3,
+        "not_sure_breakdown": {
+          "scam": 3,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": [
+          0.7412,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 6,
+          "fp": 0,
+          "fn": 0,
+          "tp": 5
+        }
+      },
+      "social_media": {
+        "total": 1,
+        "decided": 1,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        }
+      },
+      "whatsapp": {
+        "total": 20,
+        "decided": 14,
+        "not_sure": 6,
+        "not_sure_breakdown": {
+          "scam": 1,
+          "legit": 5
+        },
+        "accuracy": 0.9286,
+        "accuracy_wilson_95_ci": [
+          0.6853,
+          0.9873
+        ],
+        "precision": 0.9167,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.7412,
+          1.0
+        ],
+        "f1": 0.9565,
+        "fpr": 0.3333,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.6667,
+        "confusion_matrix": {
+          "tn": 2,
+          "fp": 1,
+          "fn": 0,
+          "tp": 11
+        }
+      }
+    },
+    "by_obfuscation_type": {
+      "code_switching": {
+        "total": 3,
+        "decided": 3,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "false_positive_edge_case": {
+        "total": 3,
+        "decided": 3,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 0.6667,
+        "accuracy_wilson_95_ci": null,
+        "precision": 0.0,
+        "recall": 0.0,
+        "scam_detection_recall": 0.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 0.0,
+        "fpr": 0.3333,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.6667,
+        "confusion_matrix": {
+          "tn": 2,
+          "fp": 1,
+          "fn": 0,
+          "tp": 0
+        }
+      },
+      "leetspeak_misspelling": {
+        "total": 1,
+        "decided": 1,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        }
+      },
+      "lookalike_domain": {
+        "total": 2,
+        "decided": 2,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 2
+        }
+      },
+      "mixed_benign_scam": {
+        "total": 1,
+        "decided": 1,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        }
+      },
+      "native_script": {
+        "total": 10,
+        "decided": 1,
+        "not_sure": 9,
+        "not_sure_breakdown": {
+          "scam": 4,
+          "legit": 5
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        }
+      },
+      "none": {
+        "total": 20,
+        "decided": 20,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 0.95,
+        "accuracy_wilson_95_ci": [
+          0.7639,
+          0.9911
+        ],
+        "precision": 0.9286,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.7719,
+          1.0
+        ],
+        "f1": 0.963,
+        "fpr": 0.1429,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.8571,
+        "confusion_matrix": {
+          "tn": 6,
+          "fp": 1,
+          "fn": 0,
+          "tp": 13
+        }
+      },
+      "unicode_zero_width": {
+        "total": 1,
+        "decided": 1,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        }
+      },
+      "url_shortener": {
+        "total": 1,
+        "decided": 1,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": null,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": null,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "tp": 1
+        }
+      }
+    }
+  },
+  "heldout_public_datasets_eval_set": {
+    "provenance": "data/eval_set.csv (deduplicated 15% held-out split from workspace corpora)",
+    "overall": {
+      "total": 3243,
+      "decided": 3181,
+      "not_sure": 62,
+      "not_sure_breakdown": {
+        "scam": 57,
+        "legit": 5
+      },
+      "accuracy": 0.9934,
+      "accuracy_wilson_95_ci": [
+        0.9899,
+        0.9957
+      ],
+      "precision": 0.9911,
+      "recall": 0.9902,
+      "scam_detection_recall": 0.9902,
+      "scam_recall_wilson_95_ci": [
+        0.9826,
+        0.9945
+      ],
+      "f1": 0.9907,
+      "fpr": 0.0049,
+      "fnr": 0.0098,
+      "legitimate_acceptance_rate": 0.9951,
+      "confusion_matrix": {
+        "tn": 2044,
+        "fp": 10,
+        "fn": 11,
+        "tp": 1116
+      }
+    },
+    "by_channel": {
+      "phone_call": {
+        "total": 112,
+        "decided": 87,
+        "not_sure": 25,
+        "not_sure_breakdown": {
+          "scam": 25,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": [
+          0.9577,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.948,
+          1.0
+        ],
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 17,
+          "fp": 0,
+          "fn": 0,
+          "tp": 70
+        }
+      },
+      "sms": {
+        "total": 2777,
+        "decided": 2744,
+        "not_sure": 33,
+        "not_sure_breakdown": {
+          "scam": 28,
+          "legit": 5
+        },
+        "accuracy": 0.9923,
+        "accuracy_wilson_95_ci": [
+          0.9883,
+          0.995
+        ],
+        "precision": 0.9888,
+        "recall": 0.9877,
+        "scam_detection_recall": 0.9877,
+        "scam_recall_wilson_95_ci": [
+          0.9781,
+          0.9931
+        ],
+        "f1": 0.9882,
+        "fpr": 0.0054,
+        "fnr": 0.0123,
+        "legitimate_acceptance_rate": 0.9946,
+        "confusion_matrix": {
+          "tn": 1841,
+          "fp": 10,
+          "fn": 11,
+          "tp": 882
+        }
+      },
+      "whatsapp": {
+        "total": 354,
+        "decided": 350,
+        "not_sure": 4,
+        "not_sure_breakdown": {
+          "scam": 4,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": [
+          0.9891,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.9771,
+          1.0
+        ],
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 186,
+          "fp": 0,
+          "fn": 0,
+          "tp": 164
+        }
+      }
+    },
+    "by_source": {
+      "ScamShield-IN": {
+        "total": 85,
+        "decided": 76,
+        "not_sure": 9,
+        "not_sure_breakdown": {
+          "scam": 6,
+          "legit": 3
+        },
+        "accuracy": 0.9868,
+        "accuracy_wilson_95_ci": [
+          0.9292,
+          0.9977
+        ],
+        "precision": 0.9231,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.7575,
+          1.0
+        ],
+        "f1": 0.96,
+        "fpr": 0.0156,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.9844,
+        "confusion_matrix": {
+          "tn": 63,
+          "fp": 1,
+          "fn": 0,
+          "tp": 12
+        }
+      },
+      "hinglish-call-dataset": {
+        "total": 112,
+        "decided": 87,
+        "not_sure": 25,
+        "not_sure_breakdown": {
+          "scam": 25,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": [
+          0.9577,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.948,
+          1.0
+        ],
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 17,
+          "fp": 0,
+          "fn": 0,
+          "tp": 70
+        }
+      },
+      "india-spam-sms": {
+        "total": 758,
+        "decided": 758,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 0.996,
+        "accuracy_wilson_95_ci": [
+          0.9884,
+          0.9987
+        ],
+        "precision": 0.9681,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.9595,
+          1.0
+        ],
+        "f1": 0.9838,
+        "fpr": 0.0045,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 0.9955,
+        "confusion_matrix": {
+          "tn": 664,
+          "fp": 3,
+          "fn": 0,
+          "tp": 91
+        }
+      },
+      "scam-dataset": {
+        "total": 1170,
+        "decided": 1167,
+        "not_sure": 3,
+        "not_sure_breakdown": {
+          "scam": 3,
+          "legit": 0
+        },
+        "accuracy": 0.994,
+        "accuracy_wilson_95_ci": [
+          0.9877,
+          0.9971
+        ],
+        "precision": 0.9917,
+        "recall": 0.9986,
+        "scam_detection_recall": 0.9986,
+        "scam_recall_wilson_95_ci": [
+          0.9922,
+          0.9998
+        ],
+        "f1": 0.9952,
+        "fpr": 0.0134,
+        "fnr": 0.0014,
+        "legitimate_acceptance_rate": 0.9866,
+        "confusion_matrix": {
+          "tn": 441,
+          "fp": 6,
+          "fn": 1,
+          "tp": 719
+        }
+      },
+      "scam-dialogue": {
+        "total": 240,
+        "decided": 236,
+        "not_sure": 4,
+        "not_sure_breakdown": {
+          "scam": 4,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": [
+          0.984,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.9679,
+          1.0
+        ],
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "tp": 116
+        }
+      },
+      "scammer-conversation": {
+        "total": 114,
+        "decided": 114,
+        "not_sure": 0,
+        "not_sure_breakdown": {
+          "scam": 0,
+          "legit": 0
+        },
+        "accuracy": 1.0,
+        "accuracy_wilson_95_ci": [
+          0.9674,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "scam_detection_recall": 1.0,
+        "scam_recall_wilson_95_ci": [
+          0.9259,
+          1.0
+        ],
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 66,
+          "fp": 0,
+          "fn": 0,
+          "tp": 48
+        }
+      },
+      "uci-sms-spam": {
+        "total": 764,
+        "decided": 743,
+        "not_sure": 21,
+        "not_sure_breakdown": {
+          "scam": 19,
+          "legit": 2
+        },
+        "accuracy": 0.9865,
+        "accuracy_wilson_95_ci": [
+          0.9754,
+          0.9927
+        ],
+        "precision": 1.0,
+        "recall": 0.8571,
+        "scam_detection_recall": 0.8571,
+        "scam_recall_wilson_95_ci": [
+          0.7566,
+          0.9205
+        ],
+        "f1": 0.9231,
+        "fpr": 0.0,
+        "fnr": 0.1429,
+        "legitimate_acceptance_rate": 1.0,
+        "confusion_matrix": {
+          "tn": 673,
+          "fp": 0,
+          "fn": 10,
+          "tp": 60
+        }
+      }
+    }
+  },
+  "calibration_analysis": {
+    "model": "sms_classifier",
+    "calibration_fit_split": "data/val.csv (sms modality)",
+    "calibration_eval_split": "data/eval_set.csv (sms modality)",
+    "eval_rows": 2777,
+    "raw": {
+      "brier_score": 0.007049,
+      "ece_10_bins": 0.02264
+    },
+    "platt_sigmoid": {
+      "brier_score": 0.005714,
+      "ece_10_bins": 0.003498
+    },
+    "isotonic": {
+      "brier_score": 0.006016,
+      "ece_10_bins": 0.001789
+    },
+    "limitation": "Calibration metrics are measured on the same underlying SMS distribution (val -> eval_set). Because real-world scam campaigns and non-English scripts shift away from training corpora, PAUSE continues to avoid displaying unverified percentage probabilities in consumer UI."
+  }
+}

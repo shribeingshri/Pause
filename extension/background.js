@@ -39,11 +39,25 @@ if (typeof importScripts === "function" && !globalThis.PauseShared) {
 
   async function readSettings(storageApi) {
     const store = storageApi || (typeof chrome !== "undefined" && chrome.storage && chrome.storage.sync);
-    if (!store) return { backendUrl: DEFAULT_API_URL, gmailAutoCheck: false };
-    const data = await store.get({ backendUrl: DEFAULT_API_URL, gmailAutoCheck: false });
+    if (!store) {
+      return {
+        backendUrl: DEFAULT_API_URL,
+        gmailAutoCheck: false,
+        allowExternalAi: false,
+        allowUrlReputation: false,
+      };
+    }
+    const data = await store.get({
+      backendUrl: DEFAULT_API_URL,
+      gmailAutoCheck: false,
+      allowExternalAi: false,
+      allowUrlReputation: false,
+    });
     return {
       backendUrl: (data.backendUrl || DEFAULT_API_URL).replace(/\/+$/, ""),
       gmailAutoCheck: Boolean(data.gmailAutoCheck),
+      allowExternalAi: Boolean(data.allowExternalAi),
+      allowUrlReputation: Boolean(data.allowUrlReputation),
     };
   }
 
@@ -99,6 +113,8 @@ if (typeof importScripts === "function" && !globalThis.PauseShared) {
     }
 
     const settings = d.settings || (await readSettings(d.syncStorage));
+    payload.allow_external_ai = Boolean(settings.allowExternalAi);
+    payload.allow_url_reputation = Boolean(settings.allowUrlReputation);
     const urlCheck = buildOriginPattern(settings.backendUrl || DEFAULT_API_URL);
     if (!urlCheck.valid) {
       return {

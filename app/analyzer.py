@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from app.config import get_settings
+from app.language import detect_language
 from app.llm import explain_with_llm
 from app.ml import ModelRegistry, get_model_registry
 from app.rules import RulesResult, analyze_rules
@@ -14,8 +16,10 @@ from app.schemas import (
     StageType,
     TacticMatch,
     URLIntelligenceItem,
+    URLStatusSummaryType,
     VerdictType,
 )
+from app.security import external_api_budget
 from app.services.urlhaus_service import check_urls_with_urlhaus
 from app.url_extractor import extract_urls
 from app.utils import build_whatsapp_link, filter_exact_substrings
@@ -196,28 +200,31 @@ def _build_guidance(
         share_msg = "Hi, I received an unexpected message and I'm not sure if it's genuine. Can you help me check?"
         return headline, summary, safe_action, do_not, share_msg
 
-    # looks_ok
+    # looks_ok -> displayed as "No strong scam signals found"
     if rules.legit_warning_detected:
-        headline = "This looks like a standard alert or safety warning."
+        headline = "No strong scam signals found — appears to be a standard safety warning."
         summary = (
-            "This message appears to be a normal notification or security reminder telling you NOT to share your OTP/PIN. Stay cautious and still never share codes."
+            "No strong scam signals found. This looks like a standard alert or reminder telling you NOT to share your OTP/PIN. "
+            "This does not guarantee that the message is legitimate—verify unexpected requests through official apps or websites."
         )
     else:
-        headline = "No obvious scam signs detected."
+        headline = "No strong scam signals found."
         summary = (
-            "PAUSE did not find common scam manipulation hooks here. Still stay alert if anyone later asks for money, OTPs, or secrecy."
+            "No strong scam signals found. This does not guarantee that the message is legitimate. "
+            "Verify payment requests, unexpected links, and account warnings through the organization's official website or application."
         )
     safe_action = SafeAction(
-        headline="Looks ordinary, but keep standard safety habits.",
+        headline="Verify independently if anything feels unexpected.",
         steps=[
-            "Even for genuine alerts, never share your OTP or PIN with anyone on a call.",
-            "If an alert mentions a transaction you did not make, call your bank's official helpline immediately.",
+            "Never share your OTP, ATM/UPI PIN, or password with anyone—even if they claim to be bank staff.",
+            "Verify payment requests, unexpected links, and account warnings directly inside the official app or website.",
         ],
     )
     do_not = [
         "Do not share OTPs or PINs with anyone who calls asking for them.",
+        "Do not open unexpected links without verifying the official domain.",
     ]
-    share_msg = "Hi, I checked this message with PAUSE and no obvious scam signs were found, just keeping you in the loop."
+    share_msg = "Hi, I checked this message with PAUSE and no strong scam signals were found, though I still want to double-check."
     return headline, summary, safe_action, do_not, share_msg
 
 
@@ -228,19 +235,44 @@ def analyze_message(
     use_urlhaus: bool = True,
 ) -> AnalyzeResponse:
     """Run the PAUSE risk engine (URLhaus + Rules + ML + optional LLM) and return AnalyzeResponse."""
+    settings = get_settings()
     reg = registry if registry is not None else get_model_registry()
+    lang_info = detect_language(req.text)
+    external_services_used: list[str] = []
 
-    # 1. Extract URLs and optionally query URLhaus Threat Intelligence
-    extracted_urls = extract_urls(req.text)
-    url_intel: list[URLIntelligenceItem] = (
-        check_urls_with_urlhaus(extracted_urls) if (use_urlhaus and extracted_urls) else []
+    # 1. Extract URLs safely; query URLhaus ONLY with explicit user consent + budget
+    extracted_urls = extract_urls(
+        req.text,
+        max_urls=settings.urlhaus_max_urls,
+        max_url_length=settings.max_url_length,
     )
+    url_intel: list[URLIntelligenceItem] = []
+    if use_urlhaus and req.allow_url_reputation and extracted_urls:
+        if external_api_budget.consume("urlhaus", settings.urlhaus_daily_budget):
+            url_intel = check_urls_with_urlhaus(extracted_urls)
+            external_services_used.append("urlhaus")
+        else:
+            url_intel = [
+                URLIntelligenceItem(
+                    url=u.url,
+                    hostname=u.hostname,
+                    match_status="unavailable",
+                    is_shortener=u.is_shortener,
+                    message="Daily URL reputation lookup budget reached; treat unverified links with caution.",
+                )
+                for u in extracted_urls
+            ]
     urlhaus_matches = [item for item in url_intel if item.match_status == "match_found"]
 
     # 2. Run existing rules engine and ML classifier
     rules_res = analyze_rules(req.text, channel=req.channel, sender=req.sender)
     ml_signal = reg.predict(req.text, channel=req.channel)
     verdict, confidence = _determine_verdict(rules_res, ml_signal)
+
+    # 2b. Multilingual safety guard: do not let English TF-IDF claim looks_ok on experimental scripts
+    if lang_info.supported_tier == "experimental" and verdict == "looks_ok":
+        verdict = "not_sure"
+        confidence = "low"
 
     # 3. Combine URLhaus match as a high-severity threat indicator (never downgrading on not_found)
     combined_tactics = list(rules_res.tactics)
@@ -267,6 +299,17 @@ def analyze_message(
         if phrase not in matched_phrases:
             matched_phrases.insert(0, phrase)
 
+    # 3b. Determine structured URL status summary (never treat unknown URLs as safe)
+    tactic_ids = {t.id for t in combined_tactics}
+    if urlhaus_matches:
+        url_status_summary: URLStatusSummaryType = "confirmed_malicious"
+    elif "link_or_download" in tactic_ids or any(u.is_shortener for u in extracted_urls):
+        url_status_summary = "suspicious"
+    elif extracted_urls:
+        url_status_summary = "unknown_unverified"
+    else:
+        url_status_summary = "none"
+
     stage = _determine_stage(rules_res, verdict)
 
     # Resolve scam_type cleanly
@@ -284,6 +327,14 @@ def analyze_message(
         scam_type = "general_scam_spam"
 
     headline, summary, safe_action, do_not, share_msg = _build_guidance(verdict, scam_type, rules_res)
+    if lang_info.supported_tier == "experimental" and verdict == "not_sure":
+        headline = f"Not sure — {lang_info.code.upper()} detection is experimental."
+        summary = (
+            f"This message uses an experimental regional script ({lang_info.script}). "
+            "PAUSE's trained ML models are currently evaluated only on English and Hinglish, "
+            "so no strong conclusion can be drawn automatically. Verify directly through official apps or trusted contacts."
+        )
+
     if urlhaus_matches:
         headline = "High risk: Known malware-distribution link detected."
         summary = (
@@ -307,15 +358,22 @@ def analyze_message(
     if url_intel:
         mode_parts.append("urlhaus")
 
-    if use_llm:
-        llm_res = explain_with_llm(req.text, verdict=verdict, tactics=combined_tactics, ml_signal=ml_signal)
-        if llm_res is not None:
-            mode_parts.append("llm")
-            summary = llm_res.summary
-            evidence_phrases = filter_exact_substrings(evidence_phrases + llm_res.quoted_phrases, req.text)
-            for tip in llm_res.additional_advice:
-                if tip not in safe_action.steps:
-                    safe_action.steps.append(tip)
+    if use_llm and req.allow_external_ai and settings.llm_enabled:
+        if external_api_budget.consume("gemini", settings.gemini_daily_budget):
+            llm_res = explain_with_llm(req.text, verdict=verdict, tactics=combined_tactics, ml_signal=ml_signal)
+            if llm_res is not None:
+                mode_parts.append("llm")
+                external_services_used.append("gemini")
+                summary = llm_res.summary
+                evidence_phrases = filter_exact_substrings(evidence_phrases + llm_res.quoted_phrases, req.text)
+                for tip in llm_res.additional_advice:
+                    if tip not in safe_action.steps:
+                        safe_action.steps.append(tip)
+
+    what_this_does_not_prove = (
+        "No automated detector can guarantee 100% accuracy or prove a message or unflagged URL is safe. "
+        "Always verify unexpected payment requests, links, and account warnings through official websites or apps."
+    )
 
     return AnalyzeResponse(
         verdict=verdict,
@@ -333,4 +391,8 @@ def analyze_message(
         analysis_mode="+".join(mode_parts),
         ml_signal=ml_signal,
         url_intelligence=url_intel,
+        url_status_summary=url_status_summary,
+        what_this_does_not_prove=what_this_does_not_prove,
+        detected_language=lang_info.code,
+        external_services_used=external_services_used,
     )

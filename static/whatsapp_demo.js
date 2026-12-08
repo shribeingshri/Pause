@@ -18,9 +18,9 @@
   }
 })(typeof globalThis !== "undefined" ? globalThis : window, function buildSimulatorModule() {
   const VERDICT_META = {
-    likely_scam: { label: "LIKELY SCAM", risk: "High Risk" },
+    likely_scam: { label: "SCAM DETECTED", risk: "High Risk" },
     be_careful: { label: "BE CAREFUL", risk: "Medium Risk" },
-    looks_ok: { label: "LOOKS OK", risk: "Low Risk" },
+    looks_ok: { label: "NO STRONG SCAM SIGNALS FOUND", risk: "Low Risk" },
     not_sure: { label: "NOT SURE", risk: "Verify Manually" },
   };
 
@@ -469,6 +469,8 @@
     const livePauseBtn = doc.getElementById("live-demo-pause-btn");
     const liveStopBtn = doc.getElementById("live-demo-stop-btn");
     const liveStatusEl = doc.getElementById("live-demo-status");
+    const consentUrlhausEl = doc.getElementById("sim-consent-urlhaus");
+    const consentGeminiEl = doc.getElementById("sim-consent-gemini");
 
     const healthPill = doc.getElementById("backend-health-pill");
     const healthText = doc.getElementById("backend-health-text");
@@ -728,6 +730,14 @@
       summary.textContent = data.summary || "";
       card.appendChild(summary);
 
+      if (data.what_this_does_not_prove) {
+        const dnp = doc.createElement("p");
+        dnp.className = "pause-mini-tactic-exp";
+        dnp.style.marginBottom = "6px";
+        dnp.textContent = data.what_this_does_not_prove;
+        card.appendChild(dnp);
+      }
+
       // Suspicious phrases
       if (Array.isArray(data.evidence_phrases) && data.evidence_phrases.length > 0) {
         const pBlock = doc.createElement("div");
@@ -940,7 +950,9 @@
     }
 
     async function analyzeMessageObj(conv, msg, { forceRefresh = false } = {}) {
-      const cacheKey = `${conv.scenario.senderId}::${msg.text}`;
+      const allowUrlhaus = Boolean(consentUrlhausEl && consentUrlhausEl.checked);
+      const allowGemini = Boolean(consentGeminiEl && consentGeminiEl.checked);
+      const cacheKey = `${conv.scenario.senderId}::${allowUrlhaus ? 1 : 0}::${allowGemini ? 1 : 0}::${msg.text}`;
       if (!forceRefresh && analysisCache.has(cacheKey)) {
         msg.analysisState = "done";
         msg.analysisData = analysisCache.get(cacheKey);
@@ -972,6 +984,8 @@
             text: msg.text,
             channel: "whatsapp",
             sender: conv.scenario.senderId,
+            allow_url_reputation: allowUrlhaus,
+            allow_external_ai: allowGemini,
           }),
         };
         if (controller) {

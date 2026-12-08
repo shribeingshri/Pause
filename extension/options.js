@@ -37,6 +37,8 @@
     const statusEl = doc.getElementById("conn-status-box");
     const autoCheckBox = doc.getElementById("gmail-autocheck");
     const waAutoCheckBox = doc.getElementById("whatsapp-autocheck");
+    const urlRepBox = doc.getElementById("allow-url-reputation");
+    const extAiBox = doc.getElementById("allow-external-ai");
 
     async function checkPermission(originPattern) {
       if (!chromeApi || !chromeApi.permissions || typeof chromeApi.permissions.contains !== "function") {
@@ -181,14 +183,20 @@
           backendUrl: bg.DEFAULT_API_URL,
           gmailAutoCheck: true,
           whatsappAutoCheck: false,
+          allowUrlReputation: false,
+          allowExternalAi: false,
         });
         input.value = stored.backendUrl || bg.DEFAULT_API_URL;
         if (autoCheckBox) autoCheckBox.checked = Boolean(stored.gmailAutoCheck);
         if (waAutoCheckBox) waAutoCheckBox.checked = Boolean(stored.whatsappAutoCheck);
+        if (urlRepBox) urlRepBox.checked = Boolean(stored.allowUrlReputation);
+        if (extAiBox) extAiBox.checked = Boolean(stored.allowExternalAi);
       } else {
         input.value = bg.DEFAULT_API_URL;
         if (autoCheckBox) autoCheckBox.checked = true;
         if (waAutoCheckBox) waAutoCheckBox.checked = false;
+        if (urlRepBox) urlRepBox.checked = false;
+        if (extAiBox) extAiBox.checked = false;
       }
       await updateAllowButtonVisibility();
     }
@@ -212,6 +220,28 @@
         statusEl.textContent = waAutoCheckBox.checked
           ? "WhatsApp Web auto-check new incoming messages is now ON."
           : "WhatsApp Web auto-check new incoming messages is now OFF.";
+      });
+    }
+
+    if (urlRepBox) {
+      urlRepBox.addEventListener("change", async () => {
+        if (chromeApi && chromeApi.storage && chromeApi.storage.sync) {
+          await chromeApi.storage.sync.set({ allowUrlReputation: Boolean(urlRepBox.checked) });
+        }
+        statusEl.textContent = urlRepBox.checked
+          ? "External URLhaus lookup is now ON."
+          : "External URLhaus lookup is now OFF (local checks only).";
+      });
+    }
+
+    if (extAiBox) {
+      extAiBox.addEventListener("change", async () => {
+        if (chromeApi && chromeApi.storage && chromeApi.storage.sync) {
+          await chromeApi.storage.sync.set({ allowExternalAi: Boolean(extAiBox.checked) });
+        }
+        statusEl.textContent = extAiBox.checked
+          ? "External Gemini explanation is now ON."
+          : "External Gemini explanation is now OFF (local checks only).";
       });
     }
 

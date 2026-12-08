@@ -60,7 +60,7 @@ PAUSE gives users back the one thing scammers try to steal: **a moment to think.
 
 Paste a message, open an email in Gmail, click a WhatsApp Web bubble, or share a message on Android, and PAUSE will:
 
-- 🛑 **Deliver a clear verdict:** `LIKELY SCAM` · `BE CAREFUL` · `LOOKS OK` · `NOT SURE`
+- 🛑 **Deliver a clear verdict:** `SCAM DETECTED` · `BE CAREFUL` · `NO STRONG SCAM SIGNALS FOUND` · `NOT SURE`
 - 🔍 **Highlight exact evidence phrases** quoted directly from the message—never invented
 - 🧠 **Name the manipulation tactic** in plain English (urgency, fear, secrecy, authority impersonation, upfront fee)
 - 🌐 **Check extracted links** against abuse.ch **URLhaus** malware intelligence
@@ -396,6 +396,8 @@ Open `http://<YOUR_MAC_IP>:8000/whatsapp-demo` in Safari or Chrome on your phone
 |---|---|---|
 | `POST` | `/api/analyze` | Analyze `{ "text", "channel", "sender" }`. Returns `verdict`, `confidence`, `headline`, `summary`, `scam_type`, `stage`, `tactics`, `evidence_phrases`, `safe_action`, `do_not`, `check_with_someone_message`, `whatsapp_share_url`, `analysis_mode`, `ml_signal`, and `url_intelligence`. |
 | `GET` | `/healthz` | Service health, loaded models, `llm_configured`, `urlhaus_configured`, and `version`. |
+| `GET` | `/healthz/live` | Liveness probe (process running). |
+| `GET` | `/healthz/ready` | Readiness probe (verifies ML models initialized; returns `503` if not ready). |
 | `GET` | `/api/examples` | Returns 8 curated scam and legitimate examples. |
 | `POST` | `/api/whatsapp-link` | Builds a safe `https://wa.me/?text=...` link. |
 | `GET` | `/api/eval` | Returns `eval_report.json` and `model_metadata.json`. |
@@ -447,8 +449,9 @@ pause-ml/
 ## 14. Testing & Verification
 
 ```bash
-pytest -v                                   # 33 passed (backend, ML, URLhaus, 10 simulator scenarios)
+pytest -v                                   # 43 passed (backend, ML, URLhaus, security, Playwright browser smoke, 10 simulator scenarios)
 cd extension && npm install && npm test     # 32 passed (extension + WhatsApp simulator UI)
+python3 evaluation/scripts/run_evaluation.py # Reproducible benchmark & calibration report
 bash scripts/check_repo_clean.sh            # Verifies zero raw datasets, .env secrets, or .pkl files tracked
 ```
 
